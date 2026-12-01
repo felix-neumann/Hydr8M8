@@ -41,13 +41,16 @@ import de.felixneumann.hydr8m8.container
 import de.felixneumann.hydr8m8.data.ThemeMode
 import de.felixneumann.hydr8m8.data.WidgetBackground
 import de.felixneumann.hydr8m8.data.WidgetConfig
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
 import de.felixneumann.hydr8m8.ui.Format
+import de.felixneumann.hydr8m8.ui.components.ChoiceSettingRow
 import de.felixneumann.hydr8m8.ui.components.PresetPickerDialog
 import de.felixneumann.hydr8m8.ui.components.SectionCard
 import de.felixneumann.hydr8m8.ui.components.SettingRow
 import de.felixneumann.hydr8m8.ui.components.SurfaceEditor
 import de.felixneumann.hydr8m8.ui.components.SwitchRow
+import de.felixneumann.hydr8m8.ui.displayName
 import de.felixneumann.hydr8m8.ui.theme.HydrTheme
 import de.felixneumann.hydr8m8.ui.theme.ThemedContent
 import de.felixneumann.hydr8m8.ui.theme.isDark
@@ -97,10 +100,14 @@ private fun ConfigScreen(
     LaunchedEffect(widgetId) {
         c.repository.ensureSeeded()
         c.repository.ensureWidgetDefaults(widgetId)
-        config = c.repository.widgetConfig(widgetId)
+        val loaded = c.repository.widgetConfig(widgetId)
+        // A widget whose profile was deleted is re-assigned here (to the main profile by default).
+        val exists = c.repository.profile(loaded.profileId) != null
+        config = if (exists) loaded else loaded.copy(profileId = Profiles.MAIN_ID)
     }
     val selected by remember(key) { c.repository.surface(key) }.collectAsStateWithLifecycle(emptyList())
     val library by c.repository.presets.collectAsStateWithLifecycle(emptyList())
+    val profiles by c.repository.profiles.collectAsStateWithLifecycle(emptyList())
     val cfg = config ?: return
 
     Column(
@@ -118,6 +125,17 @@ private fun ConfigScreen(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
         )
+        if (profiles.size > 1) {
+            SectionCard {
+                val inactive = stringResource(R.string.profile_inactive_suffix)
+                ChoiceSettingRow(
+                    stringResource(R.string.widget_profile),
+                    profiles.map { p -> p.id to (p.displayName() + if (p.selectable) "" else " $inactive") },
+                    cfg.profileId,
+                    { id -> config = cfg.copy(profileId = id) },
+                )
+            }
+        }
         SectionCard(title = stringResource(R.string.widget_buttons)) {
             SurfaceEditor(
                 selected,

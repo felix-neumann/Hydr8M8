@@ -1,5 +1,6 @@
 package de.felixneumann.hydr8m8
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -55,6 +56,7 @@ import de.felixneumann.hydr8m8.domain.Entry
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
 import de.felixneumann.hydr8m8.domain.Surfaces
+import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.ui.AppRoot
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.MainViewModel
@@ -98,5 +100,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        if (savedInstanceState == null) openRequestedProfile(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openRequestedProfile(intent)
+    }
+
+    /** Notifications and widgets of an additional profile open the app in that profile. */
+    private fun openRequestedProfile(intent: Intent?) {
+        val id = intent?.getLongExtra(Notifications.EXTRA_PROFILE_ID, -1L) ?: -1L
+        if (id > 0) viewModel.selectProfile(id)
     }
 }

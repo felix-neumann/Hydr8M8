@@ -31,13 +31,61 @@ data class ReminderInput(
  * one starting on the same calendar date.
  */
 object ReminderPlanner {
+    /** How many days ahead a guarded reminder is searched before giving up. */
+    private const val GUARD_SEARCH_DAYS = 7
+
+    /**
+     * @param guard wake times of the phone owner. If set (for additional profiles), a reminder is
+     *   only due while both the profile and the owner are awake. Reminders that would fall into the
+     *   owner's sleep are not caught up later; the next one comes once both are awake.
+     */
     fun nextReminderAt(
         input: ReminderInput,
         schedule: WakeSchedule,
         settings: ReminderSettings,
         zone: ZoneId,
+        guard: WakeSchedule? = null,
     ): Instant? {
         if (!settings.enabled) return null
+        val first = unguarded(input, schedule, settings, zone)
+        if (guard == null) return first
+
+        val todayWindow = schedule.windowFor(input.logicalDate, zone)
+        var date = if (first.isBefore(todayWindow.end)) input.logicalDate else input.logicalDate.plusDays(1)
+        var candidate = first
+        repeat(GUARD_SEARCH_DAYS) {
+            val window = schedule.windowFor(date, zone)
+            fitInto(guard, candidate, window.end, zone)?.let { return it }
+            date = date.plusDays(1)
+            val next = schedule.windowFor(date, zone)
+            candidate = candidateIn(next, next.start, intakeMl = 0, goalMl = input.goalMl, settings = settings)
+        }
+        return null
+    }
+
+    /** Earliest moment ≥ [candidate] and < [until] inside one of the [guard] wake windows. */
+    private fun fitInto(
+        guard: WakeSchedule,
+        candidate: Instant,
+        until: Instant,
+        zone: ZoneId,
+    ): Instant? {
+        val date = candidate.atZone(zone).toLocalDate()
+        return (-1L..2L)
+            .map { guard.windowFor(date.plusDays(it), zone) }
+            .sortedBy { it.start }
+            .firstNotNullOfOrNull { w ->
+                val t = maxOf(candidate, w.start)
+                t.takeIf { w.end.isAfter(candidate) && t.isBefore(w.end) && t.isBefore(until) }
+            }
+    }
+
+    private fun unguarded(
+        input: ReminderInput,
+        schedule: WakeSchedule,
+        settings: ReminderSettings,
+        zone: ZoneId,
+    ): Instant {
         val today = schedule.windowFor(input.logicalDate, zone)
         val goalReached = Progress.isReached(input.intakeMl, input.goalMl)
 

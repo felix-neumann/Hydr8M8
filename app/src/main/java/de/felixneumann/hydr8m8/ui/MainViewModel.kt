@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import de.felixneumann.hydr8m8.LogResult
 import de.felixneumann.hydr8m8.container
 import de.felixneumann.hydr8m8.data.AppSettings
+import de.felixneumann.hydr8m8.data.ShortcutSlot
 import de.felixneumann.hydr8m8.domain.BodyProfile
 import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
@@ -13,25 +14,34 @@ import de.felixneumann.hydr8m8.domain.Entry
 import de.felixneumann.hydr8m8.domain.GoalCalculator
 import de.felixneumann.hydr8m8.domain.History
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.Profile
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
 import de.felixneumann.hydr8m8.sound.Sound
 import de.felixneumann.hydr8m8.ui.onboarding.OnboardingResult
 import de.felixneumann.hydr8m8.update.ReleaseInfo
 import de.felixneumann.hydr8m8.update.UpdateState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
 
 sealed interface UiEvent {
+    /** [profile] is set for entries of an additional profile ("250 ml for Oma"). */
     data class Logged(
         val entry: Entry,
+        val profile: Profile?,
     ) : UiEvent
 
     data class Undone(
@@ -39,6 +49,13 @@ sealed interface UiEvent {
     ) : UiEvent
 }
 
+/** The selected profile together with its history, so both always belong together. */
+data class ProfileView(
+    val profile: Profile,
+    val history: History,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModel(
     app: Application,
 ) : AndroidViewModel(app) {
@@ -48,17 +65,34 @@ class MainViewModel(
     private fun <T> Flow<T>.state(initial: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), initial)
 
-    val history: StateFlow<History?> = repo.history.map<History, History?> { it }.state(null)
     val settings: StateFlow<AppSettings?> = c.settings.settings.map<AppSettings, AppSettings?> { it }.state(null)
     val presets: StateFlow<List<Preset>> = repo.presets.state(emptyList())
+    val profiles: StateFlow<List<Profile>> = repo.profiles.state(emptyList())
+
+    /** Requested profile; null until the start profile is known. Falls back to main if unusable. */
+    private val requestedProfile = MutableStateFlow<Long?>(null)
+
+    private val selectedProfile: Flow<Profile> =
+        combine(requestedProfile.filterNotNull(), repo.profiles) { id, all ->
+            all.firstOrNull { it.id == id && it.selectable } ?: all.firstOrNull { it.isMain }
+        }.filterNotNull().distinctUntilChanged()
+
+    val view: StateFlow<ProfileView?> =
+        selectedProfile
+            .flatMapLatest { p -> repo.history(p.id).map { ProfileView(p, it) } }
+            .map<ProfileView, ProfileView?> { it }
+            .state(null)
+
+    private val currentProfileId: Long get() = view.value?.profile?.id ?: Profiles.MAIN_ID
 
     fun surface(key: String): StateFlow<List<Preset>> = repo.surface(key).state(emptyList())
 
     val homePresets: StateFlow<List<Preset>> = surface(Surfaces.HOME)
+    val shortcutSlots: StateFlow<List<ShortcutSlot>> = repo.shortcutSlots.state(emptyList())
 
     val nextReminder: StateFlow<Instant?> =
-        combine(repo.history, c.settings.settings, c.settings.runtime) { h, s, _ ->
-            if (s.reminders.enabled) c.reminderScheduler.nextReminderAt(h) else null
+        combine(view.filterNotNull(), repo.runtimes, repo.profiles) { v, _, all ->
+            c.reminderScheduler.nextReminderAt(v.profile, v.history, all.firstOrNull { it.isMain })
         }.state(null)
 
     val updateState: StateFlow<UpdateState> = c.updates.state
@@ -70,10 +104,21 @@ class MainViewModel(
     init {
         viewModelScope.launch {
             repo.ensureSeeded()
+            val s = c.settings.current()
+            // Cold start opens the main profile unless the user wants the last one remembered.
+            // An explicit request (notification, widget) that arrived meanwhile wins.
+            if (requestedProfile.value == null) {
+                requestedProfile.value = if (s.rememberSelectedProfile) s.lastSelectedProfileId else Profiles.MAIN_ID
+            }
             c.weather.captureLocation()
             c.actions.refreshAll()
-            if (c.settings.current().autoUpdateCheck) c.updates.checkOnStart()
+            if (s.autoUpdateCheck) c.updates.checkOnStart()
         }
+    }
+
+    fun selectProfile(id: Long) {
+        requestedProfile.value = id
+        viewModelScope.launch { c.settings.setLastSelectedProfile(id) }
     }
 
     fun checkForUpdates() = c.updates.check(manual = true)
@@ -85,7 +130,8 @@ class MainViewModel(
     fun dismissUpdate() = c.updates.dismiss()
 
     fun logPreset(preset: Preset) {
-        viewModelScope.launch { c.actions.logPreset(preset.id)?.let(::onLogged) }
+        val profileId = currentProfileId
+        viewModelScope.launch { c.actions.logPreset(profileId, preset.id)?.let(::onLogged) }
     }
 
     fun log(
@@ -95,7 +141,8 @@ class MainViewModel(
         icon: DrinkIcon,
         at: Instant,
     ) {
-        viewModelScope.launch { onLogged(c.actions.log(kind, volumeMl, abvPercent, icon, at)) }
+        val profileId = currentProfileId
+        viewModelScope.launch { onLogged(c.actions.log(profileId, kind, volumeMl, abvPercent, icon, at)) }
     }
 
     private fun onLogged(result: LogResult) {
@@ -106,11 +153,14 @@ class MainViewModel(
                 else -> Sound.DROP
             }
         c.sounds.play(sound, settings.value?.soundsEnabled ?: true)
-        _events.tryEmit(UiEvent.Logged(result.entry))
+        val profile = profiles.value.firstOrNull { it.id == result.entry.profileId }?.takeUnless { it.isMain }
+        _events.tryEmit(UiEvent.Logged(result.entry, profile))
     }
 
+    /** Undoes the last entry of the selected profile. */
     fun undo() {
-        viewModelScope.launch { _events.tryEmit(UiEvent.Undone(c.actions.undoLast())) }
+        val profileId = currentProfileId
+        viewModelScope.launch { _events.tryEmit(UiEvent.Undone(c.actions.undoLast(profileId))) }
     }
 
     fun deleteEntryById(id: Long) {
@@ -127,6 +177,13 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             repo.setSurface(key, ids)
+            c.actions.refreshAll()
+        }
+    }
+
+    fun setShortcutSlots(slots: List<Pair<Long, Long>>) {
+        viewModelScope.launch {
+            repo.setShortcutSlots(slots)
             c.actions.refreshAll()
         }
     }
@@ -172,10 +229,59 @@ class MainViewModel(
         }
     }
 
-    fun setBaseGoal(goalMl: Int) {
+    // ---------------------------------------------------------------- profiles
+
+    /** Changes a profile (name, color, active, notifications, settings). */
+    fun updateProfile(
+        id: Long,
+        transform: (Profile) -> Profile,
+    ) {
         viewModelScope.launch {
-            repo.setBaseGoal(goalMl)
+            val p = repo.profile(id) ?: return@launch
+            repo.updateProfile(transform(p))
             c.actions.refreshAll()
+        }
+    }
+
+    /** Sets the base goal of a profile from today on. */
+    fun setBaseGoal(
+        profileId: Long,
+        goalMl: Int,
+    ) {
+        viewModelScope.launch {
+            repo.setBaseGoal(profileId, goalMl)
+            c.actions.refreshAll()
+        }
+    }
+
+    /** Sets the base goal from the calculator and remembers the body data for later recalculation. */
+    fun applyCalculatedGoal(
+        profileId: Long,
+        body: BodyProfile,
+    ) {
+        viewModelScope.launch {
+            repo.setBaseGoal(profileId, GoalCalculator.recommendedMl(body))
+            repo.updateProfileSettings(profileId) { it.copy(bodyProfile = body) }
+            c.actions.refreshAll()
+        }
+    }
+
+    fun createProfile(
+        draft: Profile,
+        onCreated: (Long) -> Unit = {},
+    ) {
+        viewModelScope.launch {
+            if (!Profiles.canAdd(repo.profilesNow())) return@launch
+            val id = repo.createProfile(draft)
+            c.actions.refreshAll()
+            onCreated(id)
+        }
+    }
+
+    fun deleteProfile(id: Long) {
+        viewModelScope.launch {
+            if (requestedProfile.value == id) requestedProfile.value = Profiles.MAIN_ID
+            c.actions.deleteProfile(id)
         }
     }
 
@@ -188,26 +294,13 @@ class MainViewModel(
 
     fun completeOnboarding(result: OnboardingResult) {
         viewModelScope.launch {
-            repo.setBaseGoal(result.goalMl)
+            repo.ensureSeeded()
+            repo.setBaseGoal(Profiles.MAIN_ID, result.goalMl)
             repo.setSurface(Surfaces.HOME, result.homeIds)
-            c.settings.update {
-                it.copy(
-                    onboardingDone = true,
-                    defaultGoalMl = result.goalMl,
-                    schedule = result.schedule,
-                    bodyProfile = result.profile,
-                    progressOnLockScreen = result.progressOnLockScreen,
-                )
+            repo.updateProfileSettings(Profiles.MAIN_ID) {
+                it.copy(defaultGoalMl = result.goalMl, schedule = result.schedule, bodyProfile = result.profile)
             }
-            c.actions.refreshAll()
-        }
-    }
-
-    /** Sets the base goal from the calculator and remembers the profile for later recalculation. */
-    fun applyCalculatedGoal(profile: BodyProfile) {
-        viewModelScope.launch {
-            repo.setBaseGoal(GoalCalculator.recommendedMl(profile))
-            c.settings.update { it.copy(bodyProfile = profile) }
+            c.settings.update { it.copy(onboardingDone = true, progressOnLockScreen = result.progressOnLockScreen) }
             c.actions.refreshAll()
         }
     }

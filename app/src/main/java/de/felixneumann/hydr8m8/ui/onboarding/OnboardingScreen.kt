@@ -36,11 +36,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import de.felixneumann.hydr8m8.R
-import de.felixneumann.hydr8m8.data.AppSettings
 import de.felixneumann.hydr8m8.domain.BodyProfile
 import de.felixneumann.hydr8m8.domain.GoalCalculator
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.ProfileSettings
 import de.felixneumann.hydr8m8.domain.Surfaces
 import de.felixneumann.hydr8m8.domain.WakeSchedule
 import de.felixneumann.hydr8m8.domain.WakeWindow
@@ -85,7 +85,7 @@ fun OnboardingScreen(
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var calculate by rememberSaveable { mutableStateOf(true) }
-    var manualGoal by rememberSaveable { mutableIntStateOf(AppSettings.DEFAULT_GOAL_ML) }
+    var manualGoal by rememberSaveable { mutableIntStateOf(ProfileSettings.DEFAULT_GOAL_ML) }
     var profile by remember { mutableStateOf(BodyProfile.DEFAULT) }
     var lockScreen by rememberSaveable { mutableStateOf(true) }
     var schedule by remember { mutableStateOf(WakeSchedule.DEFAULT) }

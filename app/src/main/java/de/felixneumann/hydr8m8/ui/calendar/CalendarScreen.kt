@@ -48,6 +48,7 @@ import de.felixneumann.hydr8m8.domain.CalendarLevel
 import de.felixneumann.hydr8m8.domain.Entry
 import de.felixneumann.hydr8m8.domain.History
 import de.felixneumann.hydr8m8.ui.Format
+import de.felixneumann.hydr8m8.ui.ProfileSwitcherBar
 import de.felixneumann.hydr8m8.ui.components.DrinkIconView
 import de.felixneumann.hydr8m8.ui.components.SectionCard
 import de.felixneumann.hydr8m8.ui.theme.HydrTheme
@@ -81,6 +82,7 @@ fun CalendarScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp),
     ) {
+        ProfileSwitcherBar(Modifier.padding(top = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
             IconButton(onClick = { month = month.minusMonths(1) }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.previous_month))

@@ -5,7 +5,8 @@
 ## Features
 
 - **One-tap logging** of preset amounts (European glass/bottle sizes, each with its own icon) or a custom amount in 10 ml steps
-- **Daily goal**, set manually or calculated from sex, age, height, weight and build (DGE/EFSA reference values); changing it never rewrites past days
+- **Daily goal**, set manually or calculated from sex, age, height, weight and build (DGE/EFSA reference values, children from age 1); changing it never rewrites past days
+- **Profiles** for others you care for, e.g. a child or grandparents: own goal, wake times and reminders, switch with the chip bar or by swiping the glass; notifications are opt-in per profile, labelled with the name and only come while you are awake, too
 - **Alcohol** raises the day's goal (10 ml per gram of alcohol) instead of counting as water
 - **Weather bonus**: extra water on warm/hot days (approximate location + Open-Meteo)
 - **Calendar** with % of goal per day; tap a day to back-fill or edit entries

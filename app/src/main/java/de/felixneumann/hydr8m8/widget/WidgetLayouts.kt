@@ -1,6 +1,9 @@
 package de.felixneumann.hydr8m8.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,7 +16,9 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
@@ -24,6 +29,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
@@ -51,7 +57,9 @@ import de.felixneumann.hydr8m8.data.WidgetBackground
 import de.felixneumann.hydr8m8.data.WidgetConfig
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
+import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.ui.BrandColors
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.drawable
@@ -63,6 +71,11 @@ import java.time.ZoneId
 
 internal data class WidgetData(
     val config: WidgetConfig,
+    /** Name of an additional profile (shown as a tag); null for the main profile. */
+    val profileLabel: String?,
+    val profileColor: Int,
+    /** The widget's profile was deleted: show a hint instead of data. */
+    val profileMissing: Boolean,
     val presets: List<Preset>,
     val waterMl: Int,
     val goalMl: Int,
@@ -120,6 +133,10 @@ internal fun WidgetContent(data: WidgetData) {
     palette.background?.let { modifier = modifier.background(ColorProvider(it)) }
     Box(modifier = modifier.padding(8.dp), contentAlignment = Alignment.Center) {
         when {
+            data.profileMissing -> {
+                MissingProfile(data, palette)
+            }
+
             size.height >= HydrationWidget.SQUARE.height && size.width >= HydrationWidget.LARGE.width -> {
                 Large(
                     data,
@@ -146,7 +163,71 @@ internal fun WidgetContent(data: WidgetData) {
     }
 }
 
-private val openApp get() = actionStartActivity<MainActivity>()
+/** Opens the app, for an additional profile directly in that profile. */
+@Composable
+private fun openApp(data: WidgetData): Action {
+    val context = LocalContext.current
+    val profileId = data.config.profileId
+    if (profileId == Profiles.MAIN_ID) return actionStartActivity<MainActivity>()
+    return actionStartActivity(
+        Intent(context, MainActivity::class.java)
+            .putExtra(Notifications.EXTRA_PROFILE_ID, profileId)
+            .setData(Uri.parse("hydr8m8://profile/$profileId")),
+    )
+}
+
+/** "● Oma" in the profile color, for widgets of additional profiles. */
+@Composable
+private fun ProfileTag(
+    data: WidgetData,
+    sizeSp: Int = 11,
+) {
+    val label = data.profileLabel ?: return
+    Text(
+        text = "● $label",
+        style =
+            TextStyle(
+                color = ColorProvider(Color(data.profileColor)),
+                fontSize = sizeSp.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+        maxLines = 1,
+    )
+}
+
+/** The widget's profile was deleted: Android does not let apps remove widgets, so explain and offer re-assigning. */
+@Composable
+private fun MissingProfile(
+    data: WidgetData,
+    palette: Palette,
+) {
+    val context = LocalContext.current
+    val configure =
+        actionStartActivity(
+            Intent(context, WidgetConfigActivity::class.java)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, data.config.appWidgetId)
+                .setData(Uri.parse("hydr8m8://widget/${data.config.appWidgetId}")),
+        )
+    val big = LocalSize.current.height >= HydrationWidget.SQUARE.height
+    Column(
+        modifier = GlanceModifier.fillMaxSize().clickable(configure),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = context.getString(R.string.widget_profile_deleted),
+            style = TextStyle(color = ColorProvider(palette.text), fontSize = 13.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
+        if (big || LocalSize.current.width >= HydrationWidget.WIDE.width) {
+            Text(
+                text = context.getString(R.string.widget_profile_deleted_hint),
+                style = TextStyle(color = ColorProvider(palette.muted), fontSize = 11.sp),
+                maxLines = if (big) 3 else 1,
+            )
+        }
+    }
+}
 
 @Composable
 private fun AmountText(
@@ -164,7 +245,7 @@ private fun AmountText(
 @Composable
 private fun Tiny(data: WidgetData) {
     val tapPreset = data.config.tapPresetId ?: data.presets.firstOrNull()?.id
-    val action = tapPreset?.let { logAction(it) } ?: openApp
+    val action = tapPreset?.let { logAction(data.config.profileId, it) } ?: openApp(data)
     Box(modifier = GlanceModifier.fillMaxSize().clickable(action), contentAlignment = Alignment.Center) {
         Image(
             provider = ImageProvider(WidgetBitmaps.ring(data.fraction, RING_PX, RING_PX * 0.1f)),
@@ -189,9 +270,10 @@ private fun WideShort(
     palette: Palette,
 ) {
     Column(
-        modifier = GlanceModifier.fillMaxSize().clickable(openApp).padding(horizontal = 6.dp),
+        modifier = GlanceModifier.fillMaxSize().clickable(openApp(data)).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        ProfileTag(data)
         Text(
             text = "${Format.litres(data.waterMl)} · ${data.percent}%",
             style = TextStyle(color = ColorProvider(palette.text), fontSize = 13.sp, fontWeight = FontWeight.Bold),
@@ -224,12 +306,16 @@ private fun Wide(
             Image(
                 provider = ImageProvider(data.mood.drawable()),
                 contentDescription = null,
-                modifier = GlanceModifier.size(40.dp).clickable(openApp),
+                modifier = GlanceModifier.size(40.dp).clickable(openApp(data)),
             )
             Spacer(GlanceModifier.width(8.dp))
         }
-        Column(modifier = GlanceModifier.defaultWeight().clickable(openApp)) {
+        Column(modifier = GlanceModifier.defaultWeight().clickable(openApp(data))) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (data.profileLabel != null) {
+                    ProfileTag(data, sizeSp = 13)
+                    Spacer(GlanceModifier.width(6.dp))
+                }
                 AmountText(data, palette)
                 Text(
                     text = "  ${data.percent}%",
@@ -254,8 +340,9 @@ private fun Square(
     palette: Palette,
 ) {
     Column(modifier = GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ProfileTag(data)
         Box(
-            modifier = GlanceModifier.defaultWeight().fillMaxWidth().clickable(openApp),
+            modifier = GlanceModifier.defaultWeight().fillMaxWidth().clickable(openApp(data)),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -296,15 +383,16 @@ private fun Large(
         Image(
             provider = ImageProvider(WidgetBitmaps.glass(data.fraction, GLASS_W_PX, GLASS_H_PX)),
             contentDescription = null,
-            modifier = GlanceModifier.width(70.dp).fillMaxHeight().clickable(openApp),
+            modifier = GlanceModifier.width(70.dp).fillMaxHeight().clickable(openApp(data)),
         )
         Spacer(GlanceModifier.width(10.dp))
         Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
             Row(
-                modifier = GlanceModifier.fillMaxWidth().clickable(openApp),
+                modifier = GlanceModifier.fillMaxWidth().clickable(openApp(data)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
+                    ProfileTag(data)
                     AmountText(data, palette, sizeSp = 16)
                     Text(
                         text = "${data.percent}%",
@@ -355,7 +443,7 @@ private fun Buttons(
                 tint = BrandColors.forKind(preset.kind),
                 label = if (compact) shortLabel(preset) else Format.presetTitle(preset),
                 palette = palette,
-                action = logAction(preset.id),
+                action = logAction(data.config.profileId, preset.id),
                 compact = compact,
             )
         }
@@ -366,7 +454,7 @@ private fun Buttons(
                 palette.muted.toArgbInt(),
                 "",
                 palette,
-                actionRunCallback<UndoCallback>(),
+                undoAction(data.config.profileId),
                 compact,
             )
         }

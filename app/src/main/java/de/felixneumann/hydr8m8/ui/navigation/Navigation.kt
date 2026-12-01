@@ -89,8 +89,15 @@ internal object Routes {
     const val SETTINGS = "settings"
     const val PRESETS = "presets"
     const val SURFACE = "surface/{key}"
+    const val PROFILES = "profiles"
+    const val PROFILE = "profile/{id}"
+
+    /** Id used in [PROFILE] to create a new profile. */
+    const val NEW_PROFILE = 0L
 
     fun surface(key: String) = "surface/$key"
+
+    fun profile(id: Long) = "profile/$id"
 }
 
 internal data class Tab(
@@ -114,6 +121,8 @@ internal fun subTitle(
     when (route) {
         Routes.PRESETS -> R.string.preset_library
         Routes.SURFACE -> surfaceTitle(key ?: Surfaces.HOME)
+        Routes.PROFILES -> R.string.profiles_title
+        Routes.PROFILE -> R.string.profile_edit_title
         else -> R.string.app_name
     }
 

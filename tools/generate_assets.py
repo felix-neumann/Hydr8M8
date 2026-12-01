@@ -116,7 +116,6 @@ MATE_FACES = {
         fill("M57 65 h12 a6 6 0 0 1 -12 0z", INK),
         stroke("M45 82 q4.5 -4 9 0 q4.5 4 9 0", INK, 4),
         fill("M78 46 q5 9 0 13 q-5 -4 0 -13z", "#FF9FD2FF"),
-        stroke("M84 68 h12 l-1.5 16 h-9z", "#FF9FD2FF", 2.5),
     ],
     "tipsy": [
         stroke("M39 66 q6 -5 12 0 M57 66 q6 -5 12 0", INK, 5),

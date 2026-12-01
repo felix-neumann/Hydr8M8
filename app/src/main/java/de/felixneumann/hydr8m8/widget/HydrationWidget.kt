@@ -49,14 +49,22 @@ import de.felixneumann.hydr8m8.R
 import de.felixneumann.hydr8m8.container
 import de.felixneumann.hydr8m8.data.WidgetBackground
 import de.felixneumann.hydr8m8.data.WidgetConfig
+import de.felixneumann.hydr8m8.domain.History
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.Profile
+import de.felixneumann.hydr8m8.domain.ProfileColor
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
+import de.felixneumann.hydr8m8.domain.WakeSchedule
 import de.felixneumann.hydr8m8.ui.BrandColors
 import de.felixneumann.hydr8m8.ui.Format
+import de.felixneumann.hydr8m8.ui.displayName
 import de.felixneumann.hydr8m8.ui.drawable
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -67,6 +75,7 @@ object WidgetUpdater {
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HydrationWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -79,46 +88,57 @@ class HydrationWidget : GlanceAppWidget() {
         c.repository.ensureSeeded()
         c.repository.ensureWidgetDefaults(appWidgetId)
         // Glance keeps a session alive between updates, so the content must observe the data
-        // instead of capturing a snapshot.
+        // instead of capturing a snapshot. The widget follows the profile of its configuration.
         val dataFlow =
-            combine(
-                c.repository.history,
-                c.settings.settings,
-                c.repository.surface(Surfaces.widget(appWidgetId)),
-                c.repository.widgetConfigFlow(appWidgetId),
-            ) { history, settings, presets, config ->
-                val today = history.todaySummary
-                WidgetData(
-                    config = config,
-                    presets = presets,
-                    waterMl = today.waterMl,
-                    goalMl = today.goalMl,
-                    percent = today.percent,
-                    mood =
-                        MateMood.of(
-                            Instant.now(),
-                            settings.schedule.windowFor(history.today, ZoneId.systemDefault()),
-                            today.waterMl,
-                            today.goalMl,
-                            today.hasAlcohol,
-                        ),
-                    streakDays = history.streak.currentDays,
-                    jokers = history.streak.jokers,
-                    nextReminder =
-                        if (settings.reminders.enabled) {
-                            c.reminderScheduler.nextReminderAt(
-                                history,
-                            )
-                        } else {
-                            null
-                        },
-                )
-            }
+            c.repository
+                .widgetConfigFlow(appWidgetId)
+                .flatMapLatest { config ->
+                    combine(
+                        c.repository.history(config.profileId),
+                        c.repository.profileFlow(config.profileId),
+                        c.repository.surface(Surfaces.widget(appWidgetId)),
+                    ) { history, profile, presets ->
+                        widgetData(context, config, profile, history, presets)
+                    }
+                }
         val initial = dataFlow.first()
         provideContent {
             val data by dataFlow.collectAsState(initial)
             WidgetContent(data)
         }
+    }
+
+    private suspend fun widgetData(
+        context: Context,
+        config: WidgetConfig,
+        profile: Profile?,
+        history: History,
+        presets: List<Preset>,
+    ): WidgetData {
+        val today = history.todaySummary
+        val schedule = profile?.settings?.schedule ?: WakeSchedule.DEFAULT
+        val color = profile?.color ?: ProfileColor.BLUE
+        return WidgetData(
+            config = config,
+            profileLabel = profile?.takeUnless { it.isMain }?.displayName(context),
+            profileColor = if (config.background == WidgetBackground.LIGHT) color.light else color.dark,
+            profileMissing = profile == null,
+            presets = presets,
+            waterMl = today.waterMl,
+            goalMl = today.goalMl,
+            percent = today.percent,
+            mood =
+                MateMood.of(
+                    Instant.now(),
+                    schedule.windowFor(history.today, ZoneId.systemDefault()),
+                    today.waterMl,
+                    today.goalMl,
+                    today.hasAlcohol,
+                ),
+            streakDays = history.streak.currentDays,
+            jokers = history.streak.jokers,
+            nextReminder = profile?.let { context.container.reminderScheduler.nextReminderAt(it, history) },
+        )
     }
 
     companion object {
@@ -131,8 +151,14 @@ class HydrationWidget : GlanceAppWidget() {
 }
 
 private val PresetKey = ActionParameters.Key<Long>("preset_id")
+private val ProfileKey = ActionParameters.Key<Long>("profile_id")
 
-internal fun logAction(presetId: Long) = actionRunCallback<LogPresetCallback>(actionParametersOf(PresetKey to presetId))
+internal fun logAction(
+    profileId: Long,
+    presetId: Long,
+) = actionRunCallback<LogPresetCallback>(actionParametersOf(PresetKey to presetId, ProfileKey to profileId))
+
+internal fun undoAction(profileId: Long) = actionRunCallback<UndoCallback>(actionParametersOf(ProfileKey to profileId))
 
 class LogPresetCallback : ActionCallback {
     override suspend fun onAction(
@@ -141,17 +167,18 @@ class LogPresetCallback : ActionCallback {
         parameters: ActionParameters,
     ) {
         val id = parameters[PresetKey] ?: return
-        context.container.actions.logPreset(id)
+        context.container.actions.logPreset(parameters[ProfileKey] ?: Profiles.MAIN_ID, id)
     }
 }
 
+/** Undoes the last entry of the widget's profile. */
 class UndoCallback : ActionCallback {
     override suspend fun onAction(
         context: Context,
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        context.container.actions.undoLast()
+        context.container.actions.undoLast(parameters[ProfileKey] ?: Profiles.MAIN_ID)
     }
 }
 

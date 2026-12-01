@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hydr8M8 – Mockups v3 · Profile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg0:#071a2c; --bg1:#0b2c48; --card:#10385a; --line:#2f5b82; --txt:#e6f3ff; --mut:#8fb5d6; --acc:#3fa7ff; --accd:#04223d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Roboto, system-ui, sans-serif; background:#e9eef3; color:#1b1f24; }
+  header { padding:32px 40px 0; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  h2 { margin:44px 40px 4px; font-size:22px; }
+  p.lead { margin:0 40px 12px; color:#5d6670; max-width:960px; }
+  .row { display:flex; flex-wrap:wrap; gap:36px; padding:16px 40px 8px; align-items:flex-start; }
+  .variant { display:flex; flex-direction:column; gap:10px; }
+  .tag { font-weight:700; font-size:15px; }
+  .tag small { display:block; font-weight:400; color:#5d6670; max-width:300px; margin-top:2px; }
+  svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+
+  .phone { width:300px; height:640px; border-radius:38px; border:9px solid #111; position:relative; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.18);
+           background:linear-gradient(180deg,var(--bg0),var(--bg1)); color:var(--txt); }
+  .status { height:26px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:11px; font-weight:600; color:#cfe4f7; }
+  .punch { position:absolute; top:7px; left:50%; width:12px; height:12px; margin-left:-6px; background:#000; border-radius:50%; z-index:3; }
+  .screen { padding:6px 18px; }
+  .navbar { position:absolute; bottom:0; left:0; right:0; height:58px; display:flex; justify-content:space-around; align-items:center; font-size:10px; background:rgba(255,255,255,.04); color:var(--mut); }
+  .navbar div { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .navbar i { display:block; width:22px; height:22px; border-radius:7px; background:#1d4466; }
+  .navbar .on { color:var(--acc); } .navbar .on i { background:var(--acc); }
+
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+  .hdr .d { font-size:12px; color:var(--mut); }
+  .hdr .t { font-size:20px; font-weight:700; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .pill { background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:14px; padding:5px 9px; font-size:11px; color:#cfe4f7; display:flex; gap:5px; align-items:center; }
+  .favs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+  .fav { border:1px solid var(--line); border-radius:16px; padding:8px 2px 6px; text-align:center; font-size:11px; color:#cfe4f7; }
+  .fav svg.i { width:24px; height:24px; display:block; margin:0 auto 3px; color:var(--acc); }
+  .fav.alc svg.i { color:#f2b6ff; }
+  .fav.more { border-style:dashed; }
+  .fab { position:absolute; right:18px; bottom:72px; width:54px; height:54px; border-radius:18px; background:var(--acc); color:var(--accd); font-size:28px; font-weight:700; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(63,167,255,.45); }
+
+  .center { display:flex; flex-direction:column; align-items:center; margin-top:6px; }
+  .big { font-size:30px; font-weight:700; }
+  .big span { font-size:14px; color:var(--mut); font-weight:400; }
+  .goalline { font-size:11px; color:var(--mut); margin-top:2px; text-align:center; }
+
+  /* calendar */
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:10px; }
+  .cal .h { font-size:10px; text-align:center; color:var(--mut); }
+  .cal .d { aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; position:relative; }
+  .cal .d sup { position:absolute; top:-4px; right:-3px; font-size:9px; }
+  .legend { display:grid; grid-template-columns:repeat(4,auto); gap:6px 10px; margin-top:12px; font-size:10px; color:var(--mut); }
+  .legend i { width:11px; height:11px; border-radius:50%; display:inline-block; margin-right:4px; vertical-align:middle; }
+  .daycard { margin-top:12px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:16px; padding:10px 12px; font-size:12px; }
+  .entry { display:flex; justify-content:space-between; align-items:center; padding:4px 0; color:#cfe4f7; }
+
+  /* icon catalogue */
+  .icons { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px; padding:12px 40px; max-width:1100px; }
+  .ic { background:linear-gradient(180deg,var(--bg0),var(--bg1)); color:var(--txt); border-radius:16px; padding:12px; text-align:center; font-size:12px; }
+  .ic svg.i { width:36px; height:36px; color:var(--acc); display:block; margin:0 auto 6px; stroke-width:1.4; }
+  .ic.alc svg.i { color:#f2b6ff; }
+  .ic b { display:block; font-size:13px; }
+  .ic small { color:var(--mut); }
+
+  /* widgets */
+  .homebg { width:560px; border-radius:30px; padding:24px; background:linear-gradient(135deg,#f2a65a,#725ac1 70%,#3a2f7a); display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:116px; gap:16px; }
+  .w { border-radius:26px; background:rgba(7,26,44,.92); color:var(--txt); padding:12px 14px; position:relative; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .w .lab { position:absolute; bottom:-22px; left:0; font-size:10px; color:#fff; }
+  .wbar { height:12px; border-radius:7px; background:#1d4466; overflow:hidden; }
+  .wbar div { height:100%; background:linear-gradient(90deg,#1572c9,#5cc3ff); }
+  .wbtn { flex:1; border-radius:14px; background:#173f63; display:flex; align-items:center; justify-content:center; gap:4px; font-size:11px; padding:6px 0; color:#cfe4f7; }
+  .wbtn svg.i { width:18px; height:18px; color:var(--acc); }
+  .wlabel { font-size:11px; color:#fff; text-align:center; margin-top:4px; }
+  .cfg { width:300px; }
+
+  /* mate moods */
+  .moods { display:flex; gap:18px; flex-wrap:wrap; padding:12px 40px; }
+  .mood { background:linear-gradient(180deg,var(--bg0),var(--bg1)); border-radius:18px; padding:14px; width:150px; text-align:center; color:var(--txt); font-size:12px; }
+  .mood b { display:block; margin-top:6px; font-size:13px; }
+  .mood small { color:var(--mut); }
+</style>
+</head>
+<body>
+
+<!-- ============ shared icon + mate symbols ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- water vessels (24x24, line style, stroke = currentColor) -->
+    <symbol id="i-glass-s" viewBox="0 0 24 24"><path d="M6.5 9h11l-1.2 11h-8.6z"/><path d="M7.3 13.5h9.4"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><path d="M6 3h12l-1.6 18H7.6z"/><path d="M6.8 11h10.4"/></symbol>
+    <symbol id="i-glass-l" viewBox="0 0 24 24"><path d="M5 2.5h14l-1.8 19H6.8z"/><path d="M5.7 9.5h12.6"/><path d="M9 14v4"/></symbol>
+    <symbol id="i-mug" viewBox="0 0 24 24"><path d="M4 6h12v11a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M4 10h12"/></symbol>
+    <symbol id="i-bottle-s" viewBox="0 0 24 24"><path d="M10 2.5h4v3l1.8 2.5V20a1.5 1.5 0 0 1-1.5 1.5H9.7A1.5 1.5 0 0 1 8.2 20V8L10 5.5z"/><path d="M8.2 12h7.6"/></symbol>
+    <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M10 2h4v3l2.5 3.5V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V8.5L10 5z"/><path d="M7.5 11h9"/><path d="M7.5 16h9"/></symbol>
+    <symbol id="i-bottle-l" viewBox="0 0 24 24"><path d="M10.2 1.5h3.6v2.5L17 7.5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-13L10.2 4z"/><path d="M7 10h10"/><path d="M7 13.5h10"/><path d="M7 17h10"/></symbol>
+    <symbol id="i-carafe" viewBox="0 0 24 24"><path d="M9 2.5h6l-.8 4L18 12v7.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V12l3.8-5.5z"/><path d="M6 14h12"/></symbol>
+    <symbol id="i-sport" viewBox="0 0 24 24"><path d="M10 1.5h4v2.5h-4z"/><path d="M8.5 4h7a1.5 1.5 0 0 1 1.5 1.5V20a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5.5A1.5 1.5 0 0 1 8.5 4z"/><path d="M7 9h10"/><path d="M7 17h10"/></symbol>
+    <!-- alcohol -->
+    <symbol id="i-sekt" viewBox="0 0 24 24"><path d="M9.5 2h5l-.6 9a1.9 1.9 0 0 1-3.8 0z"/><path d="M12 13v8"/><path d="M9 21.5h6"/><path d="M9.8 6h4.4"/></symbol>
+    <symbol id="i-wine" viewBox="0 0 24 24"><path d="M7 2.5h10l-.4 4.5a4.6 4.6 0 0 1-9.2 0z"/><path d="M12 11.6V21"/><path d="M8.5 21.5h7"/><path d="M7.3 6h9.4"/></symbol>
+    <symbol id="i-beer" viewBox="0 0 24 24"><path d="M5 7h10v12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 19.5z"/><path d="M15 9.5h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H15"/><path d="M5 7a2.2 2.2 0 0 1 2.5-3.5 2.6 2.6 0 0 1 4.6 0A2.2 2.2 0 0 1 15 7"/><path d="M8.5 11v6.5"/><path d="M11.5 11v6.5"/></symbol>
+    <symbol id="i-weizen" viewBox="0 0 24 24"><path d="M8 2.5h8l-1 6.5 1.3 7.5-1 5H8.7l-1-5L9 9z"/><path d="M8.6 6.5h6.8"/></symbol>
+    <symbol id="i-shot" viewBox="0 0 24 24"><path d="M7 8h10l-1.5 12h-7z"/><path d="M7.5 12h9"/></symbol>
+    <symbol id="i-cocktail" viewBox="0 0 24 24"><path d="M4 4h16l-8 8z"/><path d="M12 12v9"/><path d="M8.5 21.5h7"/><path d="M7 7h10"/><circle cx="17.5" cy="3" r="1.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 19.5 5v6.5c0 4.6-3.2 8.3-7.5 10-4.3-1.7-7.5-5.4-7.5-10V5z"/></symbol>
+
+    <!-- Drop Mate base (108x108). Faces are added separately per mood. -->
+    <symbol id="mate-body" viewBox="0 0 108 108"><path d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+<style>
+  /* ---- v3 additions: profiles ---- */
+  .fav svg.i { color:#3fa7ff !important; }
+  .chips { display:flex; gap:6px; margin:8px -18px 0; padding:0 18px; overflow:hidden; white-space:nowrap; }
+  .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:16px; padding:5px 11px; font-size:12px; color:#cfe4f7; flex:none; }
+  .chip i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .chip.on { border-color:transparent; color:#04223d; font-weight:700; }
+  .chip.add { border-style:dashed; color:var(--mut); }
+  .pc-me   { --pc:#3fa7ff; --pcd:#04223d; }
+  .pc-mia  { --pc:#5ee0b0; --pcd:#06301f; }
+  .pc-oma  { --pc:#ff9a7a; --pcd:#3a1408; }
+  .tint .t { color:var(--pc); }
+  .tint .fab { background:var(--pc); color:var(--pcd); box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  .tint .navbar .on { color:var(--pc); } .tint .navbar .on i { background:var(--pc); }
+  .who { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--pc); }
+  .who i { width:9px; height:9px; border-radius:50%; background:var(--pc); display:inline-block; }
+  .sec { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:14px 2px 6px; display:flex; align-items:center; gap:6px; }
+  .sec i { width:9px; height:9px; border-radius:50%; background:var(--pc); display:inline-block; }
+  .card { background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:16px; padding:4px 12px; font-size:12px; }
+  .card .entry { padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .card .entry:last-child { border-bottom:none; }
+  .sw { display:inline-block; width:30px; height:16px; border-radius:9px; background:#2f5b82; position:relative; vertical-align:middle; }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#8fb5d6; }
+  .sw.on { background:var(--pc, #3fa7ff); } .sw.on::after { left:16px; background:#fff; }
+  .val { color:var(--acc); }
+  .tint .val { color:var(--pc); }
+  .note { font-size:12px; color:#5d6670; max-width:300px; }
+  .swatches { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
+  .swatches b { width:24px; height:24px; border-radius:50%; display:inline-block; }
+  .swatches b.sel { box-shadow:0 0 0 2px #071a2c, 0 0 0 4px #fff; }
+  .field { border:1px solid var(--line); border-radius:12px; padding:8px 10px; font-size:13px; margin:4px 0 2px; }
+  .flabel { font-size:10px; color:var(--mut); margin-top:8px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; height:400px; background:#0f2f4c; border-radius:26px 26px 0 0; padding:10px 18px; box-shadow:0 -10px 30px rgba(0,0,0,.4); }
+  .grab { width:36px; height:4px; border-radius:2px; background:#2f5b82; margin:0 auto 10px; }
+  .numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .numpad div { background:#173f63; border-radius:12px; text-align:center; padding:9px 0; font-size:15px; }
+  .btn { border-radius:16px; text-align:center; padding:10px; font-weight:700; font-size:13px; margin-top:12px; }
+  .sys { background:#1f2329 !important; color:#e8eaed; }
+  .sys .card { background:#2d333b; border:none; }
+  .sys .sec { color:#9aa7b4; }
+  .before-after { display:flex; gap:18px; padding:12px 40px; flex-wrap:wrap; }
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+  .cmp { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px 14px; max-width:900px; margin:8px 40px; font-size:13px; }
+  .cmp div { padding:6px 0; border-bottom:1px solid #d3dbe3; }
+  .cmp .h { font-weight:700; }
+  .dots { display:flex; justify-content:center; gap:5px; margin:2px 0 4px; }
+  .dots b { width:6px; height:6px; border-radius:50%; background:#2f5b82; display:inline-block; }
+  .seg { display:flex; gap:3px; height:6px; margin-top:6px; }
+  .seg span { border-radius:3px; background:#1d4466; overflow:hidden; flex:1; position:relative; }
+  .seg span b { position:absolute; left:0; top:0; bottom:0; }
+  .lbar { height:6px; border-radius:3px; background:#1d4466; overflow:hidden; margin:3px 0 7px; }
+  .lbar b { display:block; height:100%; }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="mate-happy" viewBox="0 0 108 108"><path d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z" fill="#fff"/><circle cx="45" cy="66" r="5" fill="#0b2c48"/><circle cx="63" cy="66" r="5" fill="#0b2c48"/><path d="M44 78 Q54 87 64 78" stroke="#0b2c48" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="mate-vt" viewBox="0 0 108 108">
+      <path fill="#FFFFFF" d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z"/>
+      <path fill="none" stroke="#3FA7FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z"/>
+      <path fill="none" stroke="#0B2C48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M37 58 L49 54 M71 58 L59 54"/>
+      <path fill="#0B2C48" d="M39 65 h12 a6 6 0 0 1 -12 0z"/>
+      <path fill="#0B2C48" d="M57 65 h12 a6 6 0 0 1 -12 0z"/>
+      <path fill="none" stroke="#0B2C48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M45 82 q4.5 -4 9 0 q4.5 4 9 0"/>
+      <path fill="#9FD2FF" d="M78 46 q5 9 0 13 q-5 -4 0 -13z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <h1>Hydr8M8 – Mockups v3 · Profile</h1>
+  <p style="margin:0;color:#5d6670;max-width:960px">Zusatzprofile (z. B. Kinder, Großeltern), Profilwechsel per Chip-Leiste, profilbezogene Benachrichtigungen, Widgets und Shortcuts. Beispielprofile: <b style="color:#1f7ad1">● Ich</b> (Hauptprofil, Blau) · <b style="color:#16a37a">● Mia</b> (Kind, Mint) · <b style="color:#e0603c">● Oma</b> (Koralle).</p>
+</header>
+
+<!-- ======================= MOOD FIX ======================= -->
+<h2>1 · Mate „sehr durstig“ ohne Glas</h2>
+<p class="lead">Das kleine Glas rechts entfällt. Der hellblaue Schweißtropfen bleibt, damit der Ausdruck erkennbar bleibt.</p>
+<div class="before-after">
+  <div class="mood"><svg width="108" height="108" viewBox="0 0 108 108"><use href="#mate-vt"/><path fill="none" stroke="#9FD2FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M84 68 h12 l-1.5 16 h-9z"/></svg><b>Vorher</b><small>mit Glas</small></div>
+  <div class="mood"><svg width="108" height="108" viewBox="0 0 108 108"><use href="#mate-vt"/></svg><b>Nachher</b><small>ohne Glas</small></div>
+</div>
+
+<!-- ======================= HOME ======================= -->
+<h2>2 · Hauptscreen mit Chip-Leiste</h2>
+<p class="lead">Die Chip-Leiste erscheint nur, wenn mindestens ein Zusatzprofil angelegt <b>und</b> aktiv ist. Ein Tipp wechselt das Profil, alle Tabs (Heute, Kalender, Statistik, Profil-Teil der Einstellungen) zeigen dann dieses Profil. Bei einem fremden Profil tragen Titel, gewählter Chip, FAB und aktiver Tab die Profilfarbe. Der Mate und die Getränke-Icons bleiben blau. Beim Kaltstart öffnet die App immer das Hauptprofil (außer die Einstellung „Gewähltes Profil merken“ ist an).</p>
+<div class="row">
+
+  <div class="variant">
+    <div class="tag">A · Nur Hauptprofil<small>Keine aktiven Zusatzprofile: alles wie heute, keine Chip-Leiste.</small></div>
+    <div class="phone pc-me">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div><div class="d">Di, 1. Dez</div><div class="t">Heute</div></div></div>
+        <div class="center">
+          <svg width="150" height="200" viewBox="0 0 150 200">
+            <defs>
+              <clipPath id="glA"><path d="M18 30 H132 L118 196 H32 Z"/></clipPath>
+              <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc3ff"/><stop offset="1" stop-color="#1572c9"/></linearGradient>
+            </defs>
+            <g clip-path="url(#glA)"><path d="M0 80 Q 20 70 40 80 T 80 80 T 120 80 T 160 80 V 210 H0 Z" fill="url(#wt)"/></g>
+            <path d="M18 30 H132 L118 196 H32 Z" fill="none" stroke="#9fd2ff" stroke-width="3" stroke-linejoin="round"/>
+            <text x="75" y="150" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">69 %</text>
+            <g transform="translate(96 0) scale(.36)"><use href="#mate-happy"/></g>
+          </svg>
+          <div class="big">1,80 L <span>/ 2,60 L</span></div>
+        </div>
+        <div class="pills"><div class="pill"><svg class="i"><use href="#i-bell"/></svg>11:30</div><div class="pill">🔥 12 Tage</div></div>
+        <div class="favs">
+          <div class="fav"><svg class="i"><use href="#i-glass"/></svg>200 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-mug"/></svg>250 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-bottle"/></svg>500 ml</div>
+          <div class="fav more">…</div>
+        </div>
+      </div>
+      <div class="fab">+</div>
+      <div class="navbar"><div class="on"><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">B · Chip-Leiste, Hauptprofil gewählt<small>Ein schmaler Streifen unter dem Titel, sonst unverändert. Die Punkte zeigen die Profilfarben.</small></div>
+    <div class="phone pc-me">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div><div class="d">Di, 1. Dez</div><div class="t">Heute</div></div></div>
+        <div class="chips">
+          <span class="chip on pc-me" style="background:var(--pc)"><i style="background:#04223d"></i>Ich</span>
+          <span class="chip"><i style="background:#5ee0b0"></i>Mia</span>
+          <span class="chip"><i style="background:#ff9a7a"></i>Oma</span>
+        </div>
+        <div class="center">
+          <svg width="140" height="180" viewBox="0 0 150 200">
+            <defs><clipPath id="glB"><path d="M18 30 H132 L118 196 H32 Z"/></clipPath></defs>
+            <g clip-path="url(#glB)"><path d="M0 80 Q 20 70 40 80 T 80 80 T 120 80 T 160 80 V 210 H0 Z" fill="url(#wt)"/></g>
+            <path d="M18 30 H132 L118 196 H32 Z" fill="none" stroke="#9fd2ff" stroke-width="3" stroke-linejoin="round"/>
+            <text x="75" y="150" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">69 %</text>
+            <g transform="translate(96 0) scale(.36)"><use href="#mate-happy"/></g>
+          </svg>
+          <div class="dots"><b style="background:#3fa7ff"></b><b></b><b></b></div>
+          <div class="big">1,80 L <span>/ 2,60 L</span></div>
+        </div>
+        <div class="pills"><div class="pill"><svg class="i"><use href="#i-bell"/></svg>11:30</div><div class="pill">🔥 12 Tage</div></div>
+        <div class="favs">
+          <div class="fav"><svg class="i"><use href="#i-glass"/></svg>200 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-mug"/></svg>250 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-bottle"/></svg>500 ml</div>
+          <div class="fav more">…</div>
+        </div>
+      </div>
+      <div class="fab">+</div>
+      <div class="navbar"><div class="on"><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">C · Oma gewählt<small>Titel „Heute · Oma“, Chip, FAB und aktiver Tab in Koralle. Glas, Mate und Favoriten zeigen Omas Daten, Ziel und Streak.</small></div>
+    <div class="phone pc-oma tint">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div><div class="d">Di, 1. Dez</div><div class="t">Heute · Oma</div></div></div>
+        <div class="chips">
+          <span class="chip"><i style="background:#3fa7ff"></i>Ich</span>
+          <span class="chip"><i style="background:#5ee0b0"></i>Mia</span>
+          <span class="chip on" style="background:var(--pc)"><i style="background:var(--pcd)"></i>Oma</span>
+        </div>
+        <div class="center">
+          <svg width="140" height="180" viewBox="0 0 150 200">
+            <defs><clipPath id="glC"><path d="M18 30 H132 L118 196 H32 Z"/></clipPath></defs>
+            <g clip-path="url(#glC)"><path d="M0 125 Q 20 115 40 125 T 80 125 T 120 125 T 160 125 V 210 H0 Z" fill="url(#wt)"/></g>
+            <path d="M18 30 H132 L118 196 H32 Z" fill="none" stroke="#9fd2ff" stroke-width="3" stroke-linejoin="round"/>
+            <text x="75" y="160" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">45 %</text>
+            <g transform="translate(96 0) scale(.36)"><use href="#mate-vt"/></g>
+          </svg>
+          <div class="dots"><b></b><b></b><b style="background:#ff9a7a"></b></div>
+          <div class="big">0,72 L <span>/ 1,60 L</span></div>
+        </div>
+        <div class="pills"><div class="pill"><svg class="i"><use href="#i-bell"/></svg>10:45</div><div class="pill">🔥 3 Tage</div></div>
+        <div class="favs">
+          <div class="fav"><svg class="i"><use href="#i-glass"/></svg>200 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-mug"/></svg>250 ml</div>
+          <div class="fav"><svg class="i"><use href="#i-bottle"/></svg>500 ml</div>
+          <div class="fav more">…</div>
+        </div>
+      </div>
+      <div class="fab">+</div>
+      <div class="navbar"><div class="on"><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">C2 · Wischen auf dem Glas<small>Waagerechtes Wischen auf dem Glas wechselt zum Nachbarprofil: Das Glas gleitet wie eine Seite, die Chip-Leiste geht mit, dazu ein Haptik-Tick. Am Ende der Liste geht es nicht von vorn los. Die Punkte unter dem Glas zeigen die Position. Nur auf dem Heute-Tab und nur auf dem Glas.</small></div>
+    <div class="phone pc-mia tint">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div><div class="d">Di, 1. Dez</div><div class="t">Heute · Mia</div></div></div>
+        <div class="chips">
+          <span class="chip"><i style="background:#3fa7ff"></i>Ich</span>
+          <span class="chip on" style="background:var(--pc)"><i style="background:var(--pcd)"></i>Mia</span>
+          <span class="chip"><i style="background:#ff9a7a"></i>Oma</span>
+        </div>
+        <div style="position:relative;height:200px;overflow:hidden;margin:0 -18px">
+          <!-- outgoing (Ich) sliding left -->
+          <svg width="140" height="180" viewBox="0 0 150 200" style="position:absolute;left:-62px;top:6px;opacity:.45">
+            <defs><clipPath id="glS1"><path d="M18 30 H132 L118 196 H32 Z"/></clipPath></defs>
+            <g clip-path="url(#glS1)"><path d="M0 80 Q 20 70 40 80 T 80 80 T 120 80 T 160 80 V 210 H0 Z" fill="url(#wt)"/></g>
+            <path d="M18 30 H132 L118 196 H32 Z" fill="none" stroke="#9fd2ff" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <!-- incoming (Mia) -->
+          <svg width="140" height="180" viewBox="0 0 150 200" style="position:absolute;left:108px;top:6px">
+            <defs><clipPath id="glS2"><path d="M18 30 H132 L118 196 H32 Z"/></clipPath></defs>
+            <g clip-path="url(#glS2)"><path d="M0 100 Q 20 90 40 100 T 80 100 T 120 100 T 160 100 V 210 H0 Z" fill="url(#wt)"/></g>
+            <path d="M18 30 H132 L118 196 H32 Z" fill="none" stroke="#9fd2ff" stroke-width="3" stroke-linejoin="round"/>
+            <text x="75" y="155" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">60 %</text>
+            <g transform="translate(96 0) scale(.36)"><use href="#mate-happy"/></g>
+          </svg>
+          <div style="position:absolute;left:0;right:0;top:86px;text-align:center;font-size:22px;color:rgba(255,255,255,.7)">👆 ←</div>
+        </div>
+        <div class="dots"><b></b><b style="background:#5ee0b0"></b><b></b></div>
+        <div class="center"><div class="big">0,66 L <span>/ 1,10 L</span></div></div>
+      </div>
+      <div class="fab">+</div>
+      <div class="navbar"><div class="on"><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">D · Eintrags-Sheet für Oma<small>Die Kopfzeile nennt das Profil in seiner Farbe, als zweiter Schutz vor Fehleinträgen. Auch die Snackbar sagt „+250 ml für Oma“.</small></div>
+    <div class="phone pc-oma tint">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="who"><i></i>Eintrag für Oma</div>
+        <div style="font-size:30px;font-weight:700;text-align:center;margin-top:12px">250 <span style="font-size:14px;color:var(--mut);font-weight:400">ml</span></div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:8px">
+          <span class="pill"><svg class="i" style="color:#3fa7ff"><use href="#i-mug"/></svg>Tasse</span>
+          <span class="pill">🕘 jetzt</span>
+        </div>
+        <div class="numpad"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>·</div><div>0</div><div>⌫</div></div>
+        <div class="btn" style="background:var(--pc);color:var(--pcd)">Für Oma eintragen</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= SETTINGS ======================= -->
+<h2>3 · Einstellungen &amp; Profile</h2>
+<p class="lead">Der Einstellungen-Tab ist zweigeteilt: oben die Einstellungen des gewählten Profils, darunter die globalen Einstellungen wie bisher. Die Profilverwaltung liegt auf der eigenen Unterseite „Profile“.</p>
+<div class="row">
+
+  <div class="variant">
+    <div class="tag">E · Einstellungen, Oma gewählt<small>Der obere Block gehört zu Oma (Farbpunkt und Name in der Überschrift). „Ton &amp; Details“ öffnet Omas Systemkanal (Variante b, siehe Abschnitt 4).</small></div>
+    <div class="phone pc-oma tint">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div class="t">Einstellungen</div></div>
+        <div class="chips">
+          <span class="chip"><i style="background:#3fa7ff"></i>Ich</span>
+          <span class="chip"><i style="background:#5ee0b0"></i>Mia</span>
+          <span class="chip on" style="background:var(--pc)"><i style="background:var(--pcd)"></i>Oma</span>
+        </div>
+        <div class="sec"><i></i>Profil · Oma</div>
+        <div class="card">
+          <div class="entry"><span>Tagesziel</span><span class="val">1,60 L ›</span></div>
+          <div class="entry"><span>Zielrechner</span><span class="val">78 J · 62 kg ›</span></div>
+          <div class="entry"><span>Wach-/Schlafzeiten</span><span class="val">7:30–21:30 ›</span></div>
+          <div class="entry"><span>Benachrichtigungen<br><small style="color:var(--mut)">Nur solange Oma <i>und</i> du wach seid</small></span><span class="sw on"></span></div>
+          <div class="entry"><span>Erinnerungs-Intervall</span><span class="val">90 min ›</span></div>
+          <div class="entry"><span>Ton &amp; Details</span><span class="val">System ›</span></div>
+        </div>
+        <div class="sec">Allgemein</div>
+        <div class="card">
+          <div class="entry"><span>Profile</span><span class="val">3 ›</span></div>
+          <div class="entry"><span>Getränke &amp; Favoriten</span><span class="val">›</span></div>
+          <div class="entry"><span>Wetter-Bonus</span><span class="val">an ›</span></div>
+          <div class="entry"><span>Design · Sprache · Sounds</span><span class="val">›</span></div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div class="on"><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">F · Unterseite „Profile“<small>Bis zu 6 Profile. Das Hauptprofil lässt sich umbenennen, aber nicht deaktivieren oder löschen. Ein deaktiviertes Profil behält alle Daten, taucht aber nicht in der Chip-Leiste auf und bekommt keine Benachrichtigungen.</small></div>
+    <div class="phone">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div class="t">‹ Profile</div></div>
+        <div class="sec">Profile (3 / 6)</div>
+        <div class="card">
+          <div class="entry pc-me"><span class="who"><i></i><span style="color:#e6f3ff">Ich</span></span><span style="color:var(--mut)">Hauptprofil ›</span></div>
+          <div class="entry pc-mia"><span class="who"><i></i><span style="color:#e6f3ff">Mia</span></span><span><span style="color:var(--mut);font-size:11px">🔔 aus</span> &nbsp;<span class="sw on"></span></span></div>
+          <div class="entry pc-oma"><span class="who"><i></i><span style="color:#e6f3ff">Oma</span></span><span><span style="color:var(--mut);font-size:11px">🔔 an</span> &nbsp;<span class="sw on"></span></span></div>
+          <div class="entry" style="color:var(--acc)"><span>＋ Profil hinzufügen</span></div>
+        </div>
+        <div style="font-size:10px;color:var(--mut);margin:6px 2px">Der Schalter rechts = Profil aktiv. Tippen auf eine Zeile öffnet die Bearbeitung (Name, Farbe, Löschen).</div>
+        <div class="sec">Verhalten</div>
+        <div class="card">
+          <div class="entry"><span>Gewähltes Profil merken<br><small style="color:var(--mut)">Sonst startet die App immer bei „Ich“</small></span><span class="sw"></span></div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div class="on"><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">G · Profil anlegen (eine Seite)<small>Die Wachzeiten sind mit denen des Hauptprofils vorausgefüllt. Der Zielrechner nimmt jetzt auch Kinder ab 1 Jahr (DGE-Richtwerte). Benachrichtigungen sind standardmäßig aus.</small></div>
+    <div class="phone pc-mia">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div class="t">‹ Neues Profil</div></div>
+        <div class="flabel">Name</div>
+        <div class="field">Mia</div>
+        <div class="flabel">Farbe</div>
+        <div class="swatches">
+          <b style="background:#5ee0b0" class="sel"></b><b style="background:#ff9a7a"></b><b style="background:#ffc35c"></b><b style="background:#b5e85c"></b><b style="background:#4fd6e0"></b><b style="background:#9b8cff"></b><b style="background:#ff7fb6"></b>
+        </div>
+        <div class="flabel">Tagesziel</div>
+        <div class="card">
+          <div class="entry"><span>○ Manuell &nbsp; <b style="color:var(--pc)">● Zielrechner</b></span></div>
+          <div class="entry"><span>Alter</span><span class="val" style="color:var(--pc)">7 Jahre</span></div>
+          <div class="entry"><span>Gewicht</span><span class="val" style="color:var(--pc)">23 kg</span></div>
+          <div class="entry"><span>Ergebnis</span><b>1,10 L</b></div>
+        </div>
+        <div class="card" style="margin-top:8px">
+          <div class="entry"><span>Wach-/Schlafzeiten</span><span style="color:var(--pc)">6:45–19:30 ›</span></div>
+          <div class="entry"><span>Benachrichtigungen</span><span class="sw"></span></div>
+        </div>
+        <div class="btn" style="background:var(--pc);color:var(--pcd)">Profil anlegen</div>
+      </div>
+    </div>
+  </div>
+  <div class="variant" style="max-width:260px">
+    <div class="tag">Hinweise zur Farbpalette<small>7 Farben für Zusatzprofile, das Hauptprofil behält das Marken-Blau. Lila/Pink (#f2b6ff) ist für Alkohol reserviert, deshalb ist das Pink der Palette kräftiger und das Violett bläulicher, damit nichts verwechselt wird. Neue Profile bekommen automatisch die nächste freie Farbe.</small></div>
+  </div>
+</div>
+
+<!-- ======================= NOTIFICATIONS ======================= -->
+<h2>4 · Benachrichtigungen</h2>
+<p class="lead">Erinnerungen und Meilensteine gibt es pro Profil (nur wenn der Schalter des Profils an ist). Der Titel beginnt mit dem Profilnamen, die Akzentfarbe ist die Profilfarbe, und die Preset-Buttons tragen für dieses Profil ein. Das Live-Update bleibt eine einzige Benachrichtigung, die alle Profile zusammenfasst.</p>
+<div class="row">
+
+  <div class="variant">
+    <div class="tag">H · Benachrichtigungsleiste<small>Eigene Benachrichtigung pro Profil, sie überschreiben sich nicht gegenseitig. Tippen öffnet die App im jeweiligen Profil.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <!-- combined live update expanded -->
+      <div style="margin:18px 14px 0;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Fortschritt</div>
+        <div style="font-weight:700;margin-top:4px">1,80 / 2,60 L · 69 %</div>
+        <div class="wbar" style="height:6px;margin-top:6px"><div style="width:69%"></div></div>
+        <div style="font-size:12px;color:#cdd6df;margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:3px 8px">
+          <span><span style="color:#5ee0b0">●</span> Mia</span><span>0,66 / 1,10 L · 60 %</span>
+          <span><span style="color:#ff9a7a">●</span> Oma</span><span>0,72 / 1,60 L · 45 % 😟</span>
+        </div>
+      </div>
+      <div style="margin:10px 14px 0;background:#2d333b;border-radius:22px;padding:14px;border-left:4px solid #ff9a7a">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#ff9a7a">●</span> Hydr8M8 · Erinnerung · jetzt</div>
+        <div style="font-weight:700;margin-top:4px">Oma · 💧 Mate wird durstig</div>
+        <div style="font-size:13px;color:#cdd6df;margin-top:2px">Letztes Getränk vor 2 h 10 min · noch 0,9 L.</div>
+        <div style="display:flex;gap:6px;margin-top:10px;font-size:12px">
+          <span style="background:#8a4a38;border-radius:16px;padding:6px 9px">+200 ml</span>
+          <span style="background:#8a4a38;border-radius:16px;padding:6px 9px">+500 ml</span>
+          <span style="background:#3a4049;border-radius:16px;padding:6px 9px">30 min später</span>
+        </div>
+      </div>
+      <div style="margin:10px 14px 0;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Erinnerung · 20 min</div>
+        <div style="font-weight:700;margin-top:4px">💧 Zeit für einen Schluck</div>
+        <div style="font-size:13px;color:#cdd6df;margin-top:2px">Hauptprofil: ohne Präfix, wie heute.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">I · Sperrbildschirm · kombiniertes Live-Update<small>Balken und Statusleisten-Chip zeigen das Hauptprofil, darunter eine Textzeile für die anderen. Ein Profil am Ziel bekommt ✓. Wer den Benachrichtigungs-Schalter aus hat (hier: niemand), fehlt in der Zeile.</small></div>
+    <div class="phone" style="background:linear-gradient(180deg,#1b2433,#0b0f16)">
+      <div class="punch"></div>
+      <div class="status"><span style="background:#3fa7ff;color:#04223d;border-radius:8px;padding:0 6px">💧 69 %</span><span>5G ▮▮▮ 87%</span></div>
+      <div style="text-align:center;margin-top:60px;font-size:64px;font-weight:300;color:#fff">9:41</div>
+      <div style="text-align:center;color:#cfd8e3;font-size:14px">Dienstag, 1. Dezember</div>
+      <div style="position:absolute;left:18px;right:18px;bottom:90px;background:rgba(30,40,55,.9);border-radius:26px;padding:10px 14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="34" height="34" viewBox="0 0 108 108"><path d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z" fill="#3fa7ff"/><circle cx="45" cy="66" r="5" fill="#04223d"/><circle cx="63" cy="66" r="5" fill="#04223d"/><path d="M44 78 Q54 87 64 78" stroke="#04223d" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:#fff">1,80 / 2,60 L</div>
+            <div class="wbar" style="height:6px;margin-top:5px"><div style="width:69%"></div></div>
+          </div>
+          <div style="font-size:12px;color:#9fb0c3">69 %</div>
+        </div>
+        <div style="font-size:11px;color:#cfd8e3;margin-top:7px"><span style="color:#5ee0b0">●</span> Mia 60 % &nbsp;·&nbsp; <span style="color:#ff9a7a">●</span> Oma 45 % 😟</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>4b · Benachrichtigungskanäle (entschieden: b)</h2>
+<p class="lead">So sieht es in <b>Android-Einstellungen → Apps → Hydr8M8 → Benachrichtigungen</b> aus. Links Variante (a) zum Vergleich, rechts die gewählte Variante (b) mit eigenen Kanälen pro Zusatzprofil.</p>
+<div class="row">
+  <div class="variant">
+    <div class="tag">(a) Gemeinsame Kanäle<small>Kurze Liste. Omas und deine Erinnerungen klingen gleich, man unterscheidet sie nur am Text.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div style="font-size:18px;font-weight:600;margin:6px 0 12px">‹ Benachrichtigungen</div>
+        <div class="card"><div class="entry"><span>Alle Hydr8M8-Benachrichtigungen</span><span class="sw on"></span></div></div>
+        <div class="sec">Kategorien</div>
+        <div class="card">
+          <div class="entry"><span>Erinnerungen<br><small style="color:#9aa7b4">Standard-Ton</small></span><span class="sw on"></span></div>
+          <div class="entry"><span>Meilensteine</span><span class="sw on"></span></div>
+          <div class="entry"><span>Fortschritt</span><span class="sw on"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">(b) Kanäle pro Profil ✔<small>Pro Zusatzprofil eine Gruppe mit „Erinnerungen“ und „Meilensteine“. Das Live-Update bleibt ein gemeinsamer Kanal unter „Allgemein“. Die Kanäle entstehen beim Anlegen des Profils und werden beim Löschen mit entfernt.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div style="font-size:18px;font-weight:600;margin:6px 0 12px">‹ Benachrichtigungen</div>
+        <div class="card"><div class="entry"><span>Alle Hydr8M8-Benachrichtigungen</span><span class="sw on"></span></div></div>
+        <div class="sec">Allgemein</div>
+        <div class="card">
+          <div class="entry"><span>Erinnerungen <small style="color:#9aa7b4">· Standard-Ton</small></span><span class="sw on"></span></div>
+          <div class="entry"><span>Meilensteine</span><span class="sw on"></span></div>
+          <div class="entry"><span>Fortschritt</span><span class="sw on"></span></div>
+        </div>
+        <div class="sec">Mia</div>
+        <div class="card">
+          <div class="entry"><span>Erinnerungen – Mia <small style="color:#9aa7b4">· Xylophon</small></span><span class="sw on"></span></div>
+          <div class="entry"><span>Meilensteine – Mia</span><span class="sw on"></span></div>
+        </div>
+        <div class="sec">Oma</div>
+        <div class="card">
+          <div class="entry"><span>Erinnerungen – Oma <small style="color:#9aa7b4">· Glocke</small></span><span class="sw on"></span></div>
+          <div class="entry"><span>Meilensteine – Oma</span><span class="sw"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">(b) Kanal-Detail „Erinnerungen – Oma“<small>Erreichbar über „Ton &amp; Details“ in Omas Profil-Einstellungen (Mockup E). Ton, Vibration, Pop-up und „Nicht stören“ stellt Android ein, nicht die App.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div style="font-size:18px;font-weight:600;margin:6px 0 4px">‹ Erinnerungen – Oma</div>
+        <div style="font-size:11px;color:#9aa7b4;margin-bottom:12px">Hydr8M8 · Oma</div>
+        <div class="card"><div class="entry"><span>Benachrichtigungen anzeigen</span><span class="sw on"></span></div></div>
+        <div class="card" style="margin-top:10px">
+          <div class="entry"><span>● Benachrichtigen<br><small style="color:#9aa7b4">Ton oder Vibration</small></span></div>
+          <div class="entry"><span>○ Lautlos</span></div>
+        </div>
+        <div class="card" style="margin-top:10px">
+          <div class="entry"><span>Ton</span><span style="color:#9aa7b4">Glocke ›</span></div>
+          <div class="entry"><span>Vibration</span><span class="sw on"></span></div>
+          <div class="entry"><span>Pop-up auf dem Bildschirm</span><span class="sw on"></span></div>
+          <div class="entry"><span>„Nicht stören“ ignorieren</span><span class="sw"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cmp">
+  <div class="h"></div><div class="h">(a) gemeinsam</div><div class="h">(b) pro Profil ✔</div>
+  <div>Kanäle bei 3 Profilen</div><div>3</div><div>3 + 2 × 2 = 7</div>
+  <div>Eigener Ton pro Profil</div><div>nein</div><div>ja</div>
+  <div>Profil lautlos stellen</div><div>nur per App-Schalter (dann ganz aus)</div><div>ja, im System (lautlos, aber sichtbar)</div>
+  <div>Umbenennen / Löschen</div><div>nichts zu tun</div><div>Kanalname wird nachgezogen bzw. Kanäle gelöscht</div>
+  <div>„Wo schalte ich das ab?“</div><div>nur in der App</div><div>App-Schalter = Hauptschalter, System für Feinheiten</div>
+</div>
+
+<!-- ======================= LIVE UPDATE COMPARISON ======================= -->
+<h2>4c · Live-Update mit mehreren Profilen – entschieden: (c), eingeklappt wie (d)</h2>
+<p class="lead"><b>Entscheidung:</b> Sobald mindestens ein aktives Zusatzprofil Benachrichtigungen an hat, wird die Fortschritts-Benachrichtigung zu (c): ausgeklappt drei echte Balken, eingeklappt und auf dem Sperrbildschirm wie (d) (Hauptprofil-Balken plus eine Zeile für die anderen). Ohne solche Profile bleibt das echte Live Update wie heute. Es gibt keine extra Einstellung.</p>
+<p class="lead">Jedes Telefon zeigt oben die <b>Statusleiste</b>, in der Mitte die <b>ausgeklappte Benachrichtigung</b> und unten die <b>Sperrbildschirm-Karte</b>. Ein echtes Live Update (Chip in der Statusleiste, hervorgehobene Karte bzw. Now Bar) erlaubt Android 16 nur mit einem Standard-Stil, und der Fortschritts-Stil hat genau einen Balken. Für drei echte Balken braucht es ein eigenes Layout, und dann wird daraus eine normale dauerhafte Benachrichtigung.</p>
+<div class="row">
+
+  <div class="variant">
+    <div class="tag">(a) Balken + Textzeilen<small>Echtes Live Update. Der Balken gehört dem Hauptprofil, die anderen stehen als Text darunter. Chip und Sperrbildschirm-Karte bleiben.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span style="background:#3fa7ff;color:#04223d;border-radius:8px;padding:0 6px">💧 69 %</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="sec" style="margin:14px 16px 6px">Benachrichtigungsleiste · ausgeklappt</div>
+      <div style="margin:0 14px;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Fortschritt</div>
+        <div style="font-weight:700;margin-top:4px">1,80 / 2,60 L · 69 %</div>
+        <div class="wbar" style="height:6px;margin-top:6px"><div style="width:69%"></div></div>
+        <div style="font-size:12px;color:#cdd6df;margin-top:8px;display:grid;grid-template-columns:1fr auto;gap:3px 8px">
+          <span><span style="color:#5ee0b0">●</span> Mia</span><span>0,66 / 1,10 L · 60 %</span>
+          <span><span style="color:#ff9a7a">●</span> Oma</span><span>0,72 / 1,60 L · 45 % 😟</span>
+        </div>
+      </div>
+      <div class="sec" style="margin:18px 16px 6px">Sperrbildschirm</div>
+      <div style="margin:0 14px;background:rgba(40,50,65,.95);border-radius:24px;padding:10px 14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="30" height="30" viewBox="0 0 108 108"><path d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z" fill="#3fa7ff"/><circle cx="45" cy="66" r="5" fill="#04223d"/><circle cx="63" cy="66" r="5" fill="#04223d"/><path d="M44 78 Q54 87 64 78" stroke="#04223d" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700">1,80 / 2,60 L</div><div class="wbar" style="height:5px;margin-top:4px"><div style="width:69%"></div></div></div>
+          <div style="font-size:11px;color:#9fb0c3">69 %</div>
+        </div>
+        <div style="font-size:11px;color:#cfd8e3;margin-top:6px"><span style="color:#5ee0b0">●</span> Mia 60 % · <span style="color:#ff9a7a">●</span> Oma 45 % 😟</div>
+      </div>
+      <div style="margin:14px 16px;font-size:11px;color:#9aa7b4">✔ Chip &nbsp;✔ hervorgehobene Karte &nbsp;✖ nur 1 Balken</div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">(b) Ein Balken, drei Segmente<small>Echtes Live Update. Der Balken ist in drei gleich große Abschnitte geteilt, jeder füllt sich in der Profilfarbe mit dem Prozentwert seines Profils. Kompakt, aber man muss wissen, welcher Abschnitt wem gehört.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span style="background:#3fa7ff;color:#04223d;border-radius:8px;padding:0 6px">💧 58 %</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="sec" style="margin:14px 16px 6px">Benachrichtigungsleiste · ausgeklappt</div>
+      <div style="margin:0 14px;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Fortschritt</div>
+        <div style="font-weight:700;margin-top:4px">Ich 69 % · Mia 60 % · Oma 45 %</div>
+        <div class="seg"><span><b style="width:69%;background:#3fa7ff"></b></span><span><b style="width:60%;background:#5ee0b0"></b></span><span><b style="width:45%;background:#ff9a7a"></b></span></div>
+        <div style="display:flex;font-size:10px;color:#9aa7b4;margin-top:4px"><span style="flex:1">Ich</span><span style="flex:1">Mia</span><span style="flex:1">Oma</span></div>
+      </div>
+      <div class="sec" style="margin:18px 16px 6px">Sperrbildschirm</div>
+      <div style="margin:0 14px;background:rgba(40,50,65,.95);border-radius:24px;padding:10px 14px">
+        <div style="font-size:12px;font-weight:700">Ich 69 % · Mia 60 % · Oma 45 %</div>
+        <div class="seg"><span><b style="width:69%;background:#3fa7ff"></b></span><span><b style="width:60%;background:#5ee0b0"></b></span><span><b style="width:45%;background:#ff9a7a"></b></span></div>
+      </div>
+      <div style="margin:14px 16px;font-size:11px;color:#9aa7b4">✔ Chip (Ø oder Hauptprofil) &nbsp;✔ Karte &nbsp;~ schwer lesbar, Segmentfarben kann der Hersteller teils ignorieren</div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">(c) Option „Alle Profile als Balken“ = an<small>Eigenes Layout mit drei echten Balken. Android behandelt das als normale dauerhafte Benachrichtigung: kein Chip in der Statusleiste, keine hervorgehobene Karte, auf dem Sperrbildschirm nur in der normalen Liste. Bei „aus“ sieht es aus wie (a).</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span><span style="color:#3fa7ff">💧</span></span><span>5G ▮▮▮ 87%</span></div>
+      <div class="sec" style="margin:14px 16px 6px">Benachrichtigungsleiste · ausgeklappt</div>
+      <div style="margin:0 14px;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Fortschritt</div>
+        <div style="font-size:12px;margin-top:8px;display:flex;justify-content:space-between"><b>Ich</b><span>1,80 / 2,60 L · 69 %</span></div>
+        <div class="lbar"><b style="width:69%;background:#3fa7ff"></b></div>
+        <div style="font-size:12px;display:flex;justify-content:space-between"><b style="color:#5ee0b0">Mia</b><span>0,66 / 1,10 L · 60 %</span></div>
+        <div class="lbar"><b style="width:60%;background:#5ee0b0"></b></div>
+        <div style="font-size:12px;display:flex;justify-content:space-between"><b style="color:#ff9a7a">Oma</b><span>0,72 / 1,60 L · 45 % 😟</span></div>
+        <div class="lbar" style="margin-bottom:0"><b style="width:45%;background:#ff9a7a"></b></div>
+      </div>
+      <div class="sec" style="margin:18px 16px 6px">Eingeklappt &amp; Sperrbildschirm (wie d)</div>
+      <div style="margin:0 14px;background:rgba(40,50,65,.95);border-radius:18px;padding:10px 14px">
+        <div style="font-size:11px;color:#9aa7b4">Hydr8M8 · Fortschritt</div>
+        <div style="font-size:12px;font-weight:700">Ich · 1,80 / 2,60 L · 69 %</div>
+        <div class="wbar" style="height:5px;margin-top:4px"><div style="width:69%"></div></div>
+        <div style="font-size:11px;color:#cdd6df;margin-top:5px"><span style="color:#5ee0b0">●</span> Mia 60 % · <span style="color:#ff9a7a">●</span> Oma 45 % 😟</div>
+      </div>
+      <div style="margin:14px 16px;font-size:11px;color:#9aa7b4">✖ kein Chip &nbsp;✖ keine hervorgehobene Karte &nbsp;✔ 3 echte Balken</div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">(d) Kompromiss: Sperrbildschirm von (a), Textbalken ausgeklappt<small>Bleibt ein echtes Live Update. Eingeklappt und auf dem Sperrbildschirm wie (a). Ausgeklappt: der echte Balken fürs Hauptprofil, darunter pro Profil eine Zeile mit einem Balken aus Textzeichen. Ob Android die Textfarben im Live Update behält und wie viele Zeilen es ausgeklappt zeigt, muss ich auf dem Gerät testen. Sonst werden die Balken einfarbig.</small></div>
+    <div class="phone sys">
+      <div class="punch"></div>
+      <div class="status"><span style="background:#3fa7ff;color:#04223d;border-radius:8px;padding:0 6px">💧 69 %</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="sec" style="margin:14px 16px 6px">Benachrichtigungsleiste · ausgeklappt</div>
+      <div style="margin:0 14px;background:#2d333b;border-radius:22px;padding:14px">
+        <div style="font-size:11px;color:#9aa7b4"><span style="color:#3fa7ff">●</span> Hydr8M8 · Fortschritt</div>
+        <div style="font-weight:700;margin-top:4px">Ich · 1,80 / 2,60 L · 69 %</div>
+        <div class="wbar" style="height:6px;margin-top:6px"><div style="width:69%"></div></div>
+        <div style="font-size:12px;color:#cdd6df;margin-top:8px;font-family:Consolas,monospace;line-height:1.6">
+          <div><span style="color:#5ee0b0">Mia ▰▰▰▰▰▰▱▱▱▱</span> 60 %</div>
+          <div><span style="color:#ff9a7a">Oma ▰▰▰▰▱▱▱▱▱▱</span> 45 % 😟</div>
+        </div>
+      </div>
+      <div class="sec" style="margin:14px 16px 6px">Benachrichtigungsleiste · eingeklappt</div>
+      <div style="margin:0 14px;background:#2d333b;border-radius:22px;padding:10px 14px">
+        <div style="font-size:12px;font-weight:700">Ich · 1,80 / 2,60 L · 69 %</div>
+        <div class="wbar" style="height:5px;margin-top:4px"><div style="width:69%"></div></div>
+        <div style="font-size:11px;color:#cdd6df;margin-top:5px"><span style="color:#5ee0b0">●</span> Mia 60 % · <span style="color:#ff9a7a">●</span> Oma 45 % 😟</div>
+      </div>
+      <div class="sec" style="margin:14px 16px 6px">Sperrbildschirm</div>
+      <div style="margin:0 14px;background:rgba(40,50,65,.95);border-radius:24px;padding:10px 14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="30" height="30" viewBox="0 0 108 108"><path d="M54 10 C54 10 22 46 22 68 a32 32 0 0 0 64 0 C86 46 54 10 54 10Z" fill="#3fa7ff"/><circle cx="45" cy="66" r="5" fill="#04223d"/><circle cx="63" cy="66" r="5" fill="#04223d"/><path d="M44 78 Q54 87 64 78" stroke="#04223d" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700">1,80 / 2,60 L</div><div class="wbar" style="height:5px;margin-top:4px"><div style="width:69%"></div></div></div>
+          <div style="font-size:11px;color:#9fb0c3">69 %</div>
+        </div>
+        <div style="font-size:11px;color:#cfd8e3;margin-top:6px"><span style="color:#5ee0b0">●</span> Mia 60 % · <span style="color:#ff9a7a">●</span> Oma 45 % 😟</div>
+      </div>
+      <div style="margin:12px 16px;font-size:11px;color:#9aa7b4">✔ Chip &nbsp;✔ Karte &nbsp;✔ ein Balken pro Profil (2 davon als Text)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= WIDGETS ======================= -->
+<h2>5 · Widgets</h2>
+<p class="lead">Das Profil wird pro Widget-Instanz fest in der Widget-Konfiguration gewählt (Standard: Hauptprofil). Widgets von Zusatzprofilen zeigen den Namen mit Farbpunkt. Tippen, Buttons, Undo und Mate beziehen sich auf dieses Profil. Wird das Profil gelöscht, wechselt das Widget in einen Hinweis-Zustand, weil Android einer App nicht erlaubt, Widgets vom Homescreen zu entfernen.</p>
+<div class="row">
+  <div class="homebg">
+    <div class="w" style="grid-column:span 4;display:flex;align-items:center;gap:12px">
+      <svg width="44" height="44" viewBox="0 0 108 108"><use href="#mate-happy"/></svg>
+      <div style="flex:1.2">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">1,80 / 2,60 L <span style="color:var(--mut);font-weight:400">· 69 %</span></div>
+        <div class="wbar"><div style="width:69%"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1.4">
+        <div class="wbtn"><svg class="i"><use href="#i-glass"/></svg>200</div>
+        <div class="wbtn"><svg class="i"><use href="#i-mug"/></svg>250</div>
+        <div class="wbtn"><svg class="i"><use href="#i-bottle"/></svg>500</div>
+      </div>
+      <div class="lab">4×1 · Hauptprofil (ohne Kennzeichnung, wie heute)</div>
+    </div>
+    <div class="w" style="grid-column:span 4;display:flex;align-items:center;gap:12px">
+      <svg width="44" height="44" viewBox="0 0 108 108"><use href="#mate-vt"/></svg>
+      <div style="flex:1.2">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px"><span style="color:#ff9a7a">● Oma</span> 0,72 / 1,60 L</div>
+        <div class="wbar"><div style="width:45%"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex:1.4">
+        <div class="wbtn"><svg class="i"><use href="#i-glass"/></svg>200</div>
+        <div class="wbtn"><svg class="i"><use href="#i-mug"/></svg>250</div>
+        <div class="wbtn"><svg class="i"><use href="#i-bottle"/></svg>500</div>
+      </div>
+      <div class="lab">4×1 · Profil Oma</div>
+    </div>
+    <div class="w" style="grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:space-between">
+      <div style="font-size:11px;font-weight:700;color:#5ee0b0;align-self:flex-start">● Mia</div>
+      <svg width="104" height="104" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#1d4466" stroke-width="11"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#3fa7ff" stroke-width="11" stroke-linecap="round" stroke-dasharray="188 314" transform="rotate(-90 60 60)"/>
+        <g transform="translate(36 28) scale(.44)"><use href="#mate-happy"/></g>
+        <text x="60" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#e6f3ff">0,66 L</text>
+      </svg>
+      <div style="display:flex;gap:6px;width:100%">
+        <div class="wbtn"><svg class="i"><use href="#i-glass-s"/></svg>150</div>
+        <div class="wbtn"><svg class="i"><use href="#i-glass"/></svg>200</div>
+      </div>
+      <div class="lab">2×2 · Profil Mia</div>
+    </div>
+    <div class="w" style="grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed #2f5b82">
+      <div style="font-size:28px">👋</div>
+      <div style="font-size:13px;font-weight:700">Profil gelöscht</div>
+      <div style="font-size:11px;color:var(--mut)">Tippen zum Neu-Zuordnen<br>oder lange drücken → Entfernen</div>
+      <div class="lab">Hinweis-Zustand nach Löschen</div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">Widget-Konfiguration<small>Neues Feld „Profil“ ganz oben, erscheint nur, wenn es Zusatzprofile gibt. Inaktive Profile stehen ausgegraut in der Liste.</small></div>
+    <div class="phone cfg">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="t" style="font-size:18px;font-weight:700;margin:6px 0 10px">Widget-Einstellungen</div>
+        <div class="daycard">
+          <div class="entry"><span>Profil</span><span style="color:#ff9a7a">● Oma ▾</span></div>
+        </div>
+        <div class="daycard">
+          <b>Buttons</b> <span style="color:var(--mut)">(max. 4)</span>
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg> 200 ml</span><span>☰</span></div>
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-mug"/></svg> 250 ml</span><span>☰</span></div>
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-bottle"/></svg> 500 ml</span><span>☰</span></div>
+        </div>
+        <div class="daycard">
+          <div class="entry"><span>Drop Mate anzeigen</span><span>●━</span></div>
+          <div class="entry"><span>Undo-Button</span><span>━○</span></div>
+        </div>
+        <div class="daycard">
+          <div class="entry"><span>Hintergrund</span><span style="color:var(--acc)">Dunkel ▾</span></div>
+          <div class="entry"><span>Deckkraft</span><span>90 %</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= SHORTCUTS ======================= -->
+<h2>6 · App-Icon-Quick-Actions</h2>
+<p class="lead">Jeder Shortcut-Slot bekommt ein Profil. Standard bleibt wie heute: 3 Favoriten für das Hauptprofil plus Undo. Wer will, stellt z. B. einen Slot auf „Oma“. „Letzten Eintrag rückgängig“ bleibt global und nennt das Profil im Toast.</p>
+<div class="row">
+  <div class="variant">
+    <div class="tag">Standard (unverändert)<small>Alle Slots fürs Hauptprofil, keine Kennzeichnung.</small></div>
+    <div class="phone" style="background:linear-gradient(135deg,#f2a65a,#725ac1)">
+      <div class="punch"></div>
+      <div class="status" style="color:#fff"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div style="position:absolute;left:116px;top:200px;width:58px;height:58px;border-radius:50%;background:#3fa7ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,255,255,.6)">
+        <svg width="46" height="46" viewBox="0 0 108 108"><use href="#mate-happy"/></svg>
+      </div>
+      <div style="position:absolute;left:24px;top:270px;width:230px;background:#0f2f4c;color:var(--txt);border-radius:22px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px">
+        <div class="entry" style="padding:10px"><span><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg>&nbsp; +200 ml</span></div>
+        <div class="entry" style="padding:10px"><span><svg class="i" style="color:#3fa7ff"><use href="#i-bottle"/></svg>&nbsp; +500 ml</span></div>
+        <div class="entry" style="padding:10px"><span><svg class="i" style="color:#3fa7ff"><use href="#i-mug"/></svg>&nbsp; +250 ml</span></div>
+        <div class="entry" style="padding:10px"><span><svg class="i"><use href="#i-undo"/></svg>&nbsp; Letzten Eintrag rückgängig</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">Mit Profil-Slot<small>Label mit Profil-Präfix, im Icon ein farbiger Punkt unten rechts. Toast: „+200 ml für Oma · 0,92 / 1,60 L“.</small></div>
+    <div class="phone" style="background:linear-gradient(135deg,#f2a65a,#725ac1)">
+      <div class="punch"></div>
+      <div class="status" style="color:#fff"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div style="position:absolute;left:116px;top:200px;width:58px;height:58px;border-radius:50%;background:#3fa7ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,255,255,.6)">
+        <svg width="46" height="46" viewBox="0 0 108 108"><use href="#mate-happy"/></svg>
+      </div>
+      <div style="position:absolute;left:24px;top:270px;width:230px;background:#0f2f4c;color:var(--txt);border-radius:22px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px">
+        <div class="entry" style="padding:10px"><span><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg>&nbsp; +200 ml</span></div>
+        <div class="entry" style="padding:10px"><span><svg class="i" style="color:#3fa7ff"><use href="#i-bottle"/></svg>&nbsp; +500 ml</span></div>
+        <div class="entry" style="padding:10px"><span style="position:relative"><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg><b style="position:absolute;left:13px;top:12px;width:8px;height:8px;border-radius:50%;background:#ff9a7a"></b>&nbsp; Oma: +200 ml</span></div>
+        <div class="entry" style="padding:10px"><span><svg class="i"><use href="#i-undo"/></svg>&nbsp; Letzten Eintrag rückgängig</span></div>
+      </div>
+      <div style="position:absolute;left:30px;right:30px;bottom:40px;background:#2d333b;color:#e8eaed;border-radius:20px;padding:8px 12px;font-size:12px;text-align:center">+200 ml für Oma · 0,92 / 1,60 L</div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">Shortcut-Editor<small>Der bestehende Oberflächen-Editor „Shortcuts“ bekommt pro Slot ein Profil-Dropdown (nur sichtbar, wenn es Zusatzprofile gibt). Wird ein Profil gelöscht, fallen seine Slots weg.</small></div>
+    <div class="phone">
+      <div class="punch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 87%</span></div>
+      <div class="screen">
+        <div class="hdr"><div class="t">‹ Shortcuts</div></div>
+        <div style="font-size:11px;color:var(--mut);margin:6px 2px 8px">Bis zu 3 Favoriten beim langen Drücken aufs App-Icon. „Rückgängig“ kommt immer dazu.</div>
+        <div class="card">
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg> 200 ml</span><span><span style="color:#3fa7ff">● Ich ▾</span> &nbsp;☰</span></div>
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-bottle"/></svg> 500 ml</span><span><span style="color:#3fa7ff">● Ich ▾</span> &nbsp;☰</span></div>
+          <div class="entry"><span><svg class="i" style="color:#3fa7ff"><use href="#i-glass"/></svg> 200 ml</span><span><span style="color:#ff9a7a">● Oma ▾</span> &nbsp;☰</span></div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div><i></i>Statistik</div><div class="on"><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+</div>
+
+<div style="height:60px"></div>
+</body>
+</html>

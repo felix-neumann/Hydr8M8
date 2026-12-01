@@ -31,6 +31,28 @@ class GoalCalculatorTest {
     }
 
     @Test
+    fun `children use the DGE values for their age group`() {
+        assertThat(GoalCalculator.mlPerKg(1)).isEqualTo(95)
+        assertThat(GoalCalculator.mlPerKg(3)).isEqualTo(95)
+        assertThat(GoalCalculator.mlPerKg(4)).isEqualTo(75)
+        assertThat(GoalCalculator.mlPerKg(7)).isEqualTo(60)
+        assertThat(GoalCalculator.mlPerKg(10)).isEqualTo(50)
+        assertThat(GoalCalculator.mlPerKg(13)).isEqualTo(40)
+        // 7 years, 23 kg: 23 * 60 = 1380 ml total -> 1104 ml drinks -> 1100 ml
+        assertThat(GoalCalculator.recommendedMl(profile(age = 7, height = 125, weight = 23))).isEqualTo(1100)
+        // 2 years, 12 kg: 12 * 95 = 1140 -> 912 -> 900
+        assertThat(GoalCalculator.recommendedMl(profile(age = 2, height = 88, weight = 12))).isEqualTo(900)
+    }
+
+    @Test
+    fun `children get a lower safe range than adults`() {
+        assertThat(GoalCalculator.recommendedMl(profile(age = 1, height = 75, weight = 8))).isAtLeast(500)
+        assertThat(GoalCalculator.recommendedMl(profile(age = 1, height = 75, weight = 8))).isLessThan(1500)
+        assertThat(GoalCalculator.resultRangeMl(13)).isEqualTo(GoalCalculator.CHILD_RESULT_RANGE_ML)
+        assertThat(GoalCalculator.resultRangeMl(14)).isEqualTo(GoalCalculator.RESULT_RANGE_ML)
+    }
+
+    @Test
     fun `devine normal weight by sex height and build`() {
         assertThat(GoalCalculator.normalWeightKg(Sex.MALE, 180, BodyBuild.NORMAL)).isWithin(0.1).of(75.0)
         assertThat(GoalCalculator.normalWeightKg(Sex.FEMALE, 180, BodyBuild.NORMAL)).isWithin(0.1).of(70.5)

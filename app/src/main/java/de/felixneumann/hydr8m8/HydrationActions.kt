@@ -6,6 +6,8 @@ import de.felixneumann.hydr8m8.domain.Entry
 import de.felixneumann.hydr8m8.domain.History
 import de.felixneumann.hydr8m8.domain.Milestone
 import de.felixneumann.hydr8m8.domain.Milestones
+import de.felixneumann.hydr8m8.domain.Profile
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.widget.WidgetUpdater
 import kotlinx.coroutines.sync.Mutex
@@ -20,35 +22,48 @@ data class LogResult(
     val history: History,
 )
 
+/** Fresh state of every profile after a refresh. */
+data class RefreshResult(
+    val histories: Map<Long, History>,
+    /** Milestones newly reached by this refresh, per profile. */
+    val milestones: Map<Long, Milestone>,
+)
+
 /**
  * Single entry point for every data change (app, widget, shortcut, notification). Each change is
  * followed by [refreshAll], which keeps reminders, widgets, shortcuts, the progress notification
- * and milestone notifications in sync.
+ * and milestone notifications of all profiles in sync.
  */
 class HydrationActions(
     private val c: AppContainer,
 ) {
     private val refreshMutex = Mutex()
 
-    suspend fun logPreset(presetId: Long): LogResult? {
+    suspend fun logPreset(
+        profileId: Long,
+        presetId: Long,
+    ): LogResult? {
         val preset = c.repository.preset(presetId) ?: return null
-        return log(preset.kind, preset.volumeMl, preset.abvPercent, preset.icon)
+        if (c.repository.profile(profileId) == null) return null
+        return log(profileId, preset.kind, preset.volumeMl, preset.abvPercent, preset.icon)
     }
 
     suspend fun log(
+        profileId: Long,
         kind: DrinkKind,
         volumeMl: Int,
         abvPercent: Double?,
         icon: DrinkIcon,
         at: Instant = c.repository.now(),
     ): LogResult {
-        val before = c.repository.historyNow()
-        val entry = c.repository.log(kind, volumeMl, abvPercent, icon, at)
-        c.settings.setSnoozedUntil(null)
-        val (after, milestone) = refreshAll()
+        val before = c.repository.historyNow(profileId)
+        val entry = c.repository.log(profileId, kind, volumeMl, abvPercent, icon, at)
+        c.repository.setSnoozedUntil(profileId, null)
+        val refresh = refreshAll()
+        val after = refresh.histories[profileId] ?: c.repository.historyNow(profileId)
         val date = (c.repository.dayClock()).logicalDate(at)
         val goalJustReached = !before.day(date).reached && after.day(date).reached
-        return LogResult(entry, goalJustReached, milestone, after)
+        return LogResult(entry, goalJustReached, refresh.milestones[profileId], after)
     }
 
     suspend fun updateEntry(entry: Entry) {
@@ -61,44 +76,67 @@ class HydrationActions(
         refreshAll()
     }
 
-    suspend fun undoLast(): Entry? {
-        val removed = c.repository.undoLast()
+    /** Undoes the last entry of [profileId], or of any profile when null. */
+    suspend fun undoLast(profileId: Long? = null): Entry? {
+        val removed = c.repository.undoLast(profileId)
         if (removed != null) refreshAll()
         return removed
     }
 
-    suspend fun snoozeReminder() {
-        val s = c.settings.current()
-        c.settings.setSnoozedUntil(c.repository.now().plusSeconds(s.reminders.snoozeMinutes * SECONDS_PER_MINUTE))
-        Notifications.cancelReminder(c.appContext)
+    suspend fun snoozeReminder(profileId: Long) {
+        val profile = c.repository.profile(profileId) ?: return
+        val minutes = profile.settings.reminders.snoozeMinutes
+        c.repository.setSnoozedUntil(profileId, c.repository.now().plusSeconds(minutes * SECONDS_PER_MINUTE))
+        Notifications.cancelReminder(c.appContext, profileId)
         c.reminderScheduler.reschedule()
     }
 
+    suspend fun deleteProfile(profileId: Long) {
+        if (profileId == Profiles.MAIN_ID) return
+        c.repository.deleteProfile(profileId)
+        c.reminderScheduler.cancel(profileId)
+        refreshAll()
+    }
+
     /**
-     * Brings every derived surface up to date. Returns the fresh history and a milestone if one was
-     * newly reached (and notified) by this refresh.
+     * Brings every derived surface up to date and returns the fresh histories plus milestones that
+     * were newly reached (and notified, where the profile has notifications on) by this refresh.
      */
-    suspend fun refreshAll(): Pair<History, Milestone?> =
+    suspend fun refreshAll(): RefreshResult =
         refreshMutex.withLock {
-            val history = c.repository.historyNow()
+            val profiles = c.repository.profilesNow()
+            val main = profiles.firstOrNull { it.isMain } ?: c.repository.mainProfile()
             val settings = c.settings.current()
-            val milestone = checkMilestone(history)
-            c.reminderScheduler.reschedule(history)
-            c.progressNotifier.update(history, settings)
-            c.shortcuts.publish(c.repository)
+            val histories = (profiles.ifEmpty { listOf(main) }).associate { it.id to c.repository.historyNow(it.id) }
+            val mainHistory = histories.getValue(main.id)
+
+            Notifications.syncProfileChannels(c.appContext, profiles)
+            val milestones =
+                profiles.mapNotNull { p -> checkMilestone(p, histories.getValue(p.id))?.let { p.id to it } }.toMap()
+            c.reminderScheduler.reschedule(profiles, histories)
+            val extras = Profiles.notifyingExtras(profiles).map { it to histories.getValue(it.id) }
+            c.progressNotifier.update(main, mainHistory, extras, settings)
+            c.shortcuts.publish(c.repository, profiles)
             WidgetUpdater.updateAll(c.appContext)
-            c.weather.fetchIfNeeded(history.today)
-            history to milestone
+            c.weather.fetchIfNeeded(mainHistory.today)
+            RefreshResult(histories, milestones)
         }
 
-    private suspend fun checkMilestone(history: History): Milestone? {
+    /**
+     * Remembers newly reached milestones for every profile, but only notifies profiles that have
+     * notifications on – so switching them on later does not replay old milestones.
+     */
+    private suspend fun checkMilestone(
+        profile: Profile,
+        history: History,
+    ): Milestone? {
         val streak = history.streak
         val lastCovered = if (streak.todayCounted) history.today else history.today.minusDays(1)
         val milestone = Milestones.highestReached(streak.currentStart, streak.currentDays, lastCovered) ?: return null
-        val runtime = c.settings.currentRuntime()
+        val runtime = c.repository.runtime(profile.id)
         if (milestone.key == runtime.lastMilestoneKey) return null
-        c.settings.setLastMilestoneKey(milestone.key)
-        Notifications.postMilestone(c.appContext, milestone, history)
+        c.repository.setLastMilestoneKey(profile.id, milestone.key)
+        if (profile.notifies) Notifications.postMilestone(c.appContext, profile, milestone, history)
         return milestone
     }
 

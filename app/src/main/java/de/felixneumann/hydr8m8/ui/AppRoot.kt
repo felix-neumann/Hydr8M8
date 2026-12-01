@@ -1,29 +1,14 @@
 package de.felixneumann.hydr8m8.ui
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -33,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,26 +27,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import de.felixneumann.hydr8m8.R
-import de.felixneumann.hydr8m8.container
-import de.felixneumann.hydr8m8.data.ThemeMode
+import de.felixneumann.hydr8m8.data.AppSettings
 import de.felixneumann.hydr8m8.domain.Entry
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.Profile
+import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
-import de.felixneumann.hydr8m8.ui.AppRoot
-import de.felixneumann.hydr8m8.ui.Format
-import de.felixneumann.hydr8m8.ui.MainViewModel
-import de.felixneumann.hydr8m8.ui.UiEvent
 import de.felixneumann.hydr8m8.ui.calendar.CalendarScreen
 import de.felixneumann.hydr8m8.ui.entry.EntrySheet
 import de.felixneumann.hydr8m8.ui.navigation.BottomBar
@@ -69,13 +50,12 @@ import de.felixneumann.hydr8m8.ui.navigation.subTitle
 import de.felixneumann.hydr8m8.ui.navigation.tabs
 import de.felixneumann.hydr8m8.ui.onboarding.OnboardingScreen
 import de.felixneumann.hydr8m8.ui.settings.PresetLibraryScreen
+import de.felixneumann.hydr8m8.ui.settings.ProfileEditScreen
+import de.felixneumann.hydr8m8.ui.settings.ProfilesScreen
 import de.felixneumann.hydr8m8.ui.settings.SettingsScreen
+import de.felixneumann.hydr8m8.ui.settings.ShortcutSlotsEditorScreen
 import de.felixneumann.hydr8m8.ui.settings.SurfaceEditorScreen
-import de.felixneumann.hydr8m8.ui.settings.surfaceTitle
 import de.felixneumann.hydr8m8.ui.stats.StatsScreen
-import de.felixneumann.hydr8m8.ui.theme.Hydr8M8Theme
-import de.felixneumann.hydr8m8.ui.theme.HydrTheme
-import de.felixneumann.hydr8m8.ui.theme.isDark
 import de.felixneumann.hydr8m8.ui.today.TodayScreen
 import de.felixneumann.hydr8m8.ui.update.UpdateDialog
 import kotlinx.coroutines.launch
@@ -93,12 +73,13 @@ private data class SheetRequest(
 @Composable
 fun AppRoot(vm: MainViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val history by vm.history.collectAsStateWithLifecycle()
+    val view by vm.view.collectAsStateWithLifecycle()
     val presets by vm.presets.collectAsStateWithLifecycle()
     val homePresets by vm.homePresets.collectAsStateWithLifecycle()
+    val profiles by vm.profiles.collectAsStateWithLifecycle()
 
     val s = settings ?: return
-    val h = history ?: return
+    val v = view ?: return
 
     if (!s.onboardingDone) {
         OnboardingScreen(
@@ -110,7 +91,12 @@ fun AppRoot(vm: MainViewModel) {
         )
         return
     }
-    MainScaffold(vm, h, s, presets, homePresets)
+    val switcher = ProfileSwitcher(Profiles.selectable(profiles), v.profile, vm::selectProfile)
+    CompositionLocalProvider(LocalProfileSwitcher provides switcher) {
+        ProfileAccent(switcher.foreign) {
+            MainScaffold(vm, v, s, profiles, presets, homePresets)
+        }
+    }
 
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val updateDialog by vm.updateDialogVisible.collectAsStateWithLifecycle()
@@ -130,11 +116,14 @@ fun AppRoot(vm: MainViewModel) {
 @Composable
 private fun MainScaffold(
     vm: MainViewModel,
-    history: de.felixneumann.hydr8m8.domain.History,
-    settings: de.felixneumann.hydr8m8.data.AppSettings,
+    view: ProfileView,
+    settings: AppSettings,
+    profiles: List<Profile>,
     presets: List<Preset>,
     homePresets: List<Preset>,
 ) {
+    val history = view.history
+    val profile = view.profile
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -144,6 +133,7 @@ private fun MainScaffold(
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
     val resources = LocalResources.current
+    val switcher = LocalProfileSwitcher.current
 
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
@@ -152,13 +142,19 @@ private fun MainScaffold(
             scope.launch {
                 when (event) {
                     is UiEvent.Logged -> {
+                        val volume = Format.volume(event.entry.volumeMl)
+                        val message =
+                            event.profile?.let {
+                                resources.getString(
+                                    R.string.logged_snackbar_profile,
+                                    volume,
+                                    it.name ?: "",
+                                )
+                            }
+                                ?: resources.getString(R.string.logged_snackbar, volume)
                         val result =
                             snackbar.showSnackbar(
-                                message =
-                                    resources.getString(
-                                        R.string.logged_snackbar,
-                                        Format.volume(event.entry.volumeMl),
-                                    ),
+                                message = message,
                                 actionLabel = resources.getString(R.string.undo),
                                 duration = SnackbarDuration.Short,
                             )
@@ -201,13 +197,14 @@ private fun MainScaffold(
                 FloatingActionButton(
                     onClick = { sheet = SheetRequest(history.today) },
                     containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) { Icon(Icons.Default.Add, stringResource(R.string.add_custom)) }
             }
         },
     ) { padding ->
         NavHost(nav, startDestination = Routes.TODAY, modifier = Modifier.padding(padding)) {
             composable(Routes.TODAY) {
-                val window = settings.schedule.windowFor(history.today, ZoneId.systemDefault())
+                val window = profile.settings.schedule.windowFor(history.today, ZoneId.systemDefault())
                 val today = history.todaySummary
                 TodayScreen(
                     date = history.today,
@@ -231,11 +228,16 @@ private fun MainScaffold(
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     settings = settings,
+                    profile = profile,
+                    profileCount = profiles.size,
+                    showProfileHeader = switcher.visible,
                     currentGoalMl = history.todaySummary.goal.baseMl,
                     updateState = updateState,
                     onUpdate = vm::updateSettings,
-                    onSetGoal = vm::setBaseGoal,
-                    onApplyProfile = vm::applyCalculatedGoal,
+                    onUpdateProfile = { transform -> vm.updateProfile(profile.id, transform) },
+                    onSetGoal = { vm.setBaseGoal(profile.id, it) },
+                    onApplyBody = { vm.applyCalculatedGoal(profile.id, it) },
+                    onOpenProfiles = { nav.navigate(Routes.PROFILES) },
                     onOpenPresets = { nav.navigate(Routes.PRESETS) },
                     onOpenSurface = { nav.navigate(Routes.surface(it)) },
                     onLocationGrant = vm::onLocationPermissionGranted,
@@ -247,10 +249,48 @@ private fun MainScaffold(
             }
             composable(Routes.SURFACE) { entry ->
                 val key = entry.arguments?.getString("key") ?: Surfaces.HOME
-                val selected by remember(key) { vm.surface(key) }.collectAsStateWithLifecycle()
-                SurfaceEditorScreen(key, selected, presets, onChange = {
-                    vm.setSurface(key, it)
-                }, onCreatePreset = vm::createPreset)
+                if (key == Surfaces.SHORTCUTS && profiles.size > 1) {
+                    val slots by vm.shortcutSlots.collectAsStateWithLifecycle()
+                    ShortcutSlotsEditorScreen(
+                        slots = slots,
+                        library = presets,
+                        profiles = profiles,
+                        onChange = vm::setShortcutSlots,
+                    )
+                } else {
+                    val selected by remember(key) { vm.surface(key) }.collectAsStateWithLifecycle()
+                    SurfaceEditorScreen(key, selected, presets, onChange = {
+                        vm.setSurface(key, it)
+                    }, onCreatePreset = vm::createPreset)
+                }
+            }
+            composable(Routes.PROFILES) {
+                ProfilesScreen(
+                    profiles = profiles,
+                    rememberSelection = settings.rememberSelectedProfile,
+                    onRememberSelectionChange = { v -> vm.updateSettings { it.copy(rememberSelectedProfile = v) } },
+                    onToggleActive = { id, active -> vm.updateProfile(id) { it.copy(active = active) } },
+                    onOpen = { nav.navigate(Routes.profile(it)) },
+                    onAdd = { nav.navigate(Routes.profile(Routes.NEW_PROFILE)) },
+                )
+            }
+            composable(Routes.PROFILE) { entry ->
+                val id = entry.arguments?.getString("id")?.toLongOrNull() ?: Routes.NEW_PROFILE
+                val main = profiles.firstOrNull { it.isMain }
+                ProfileEditScreen(
+                    existing = profiles.firstOrNull { it.id == id },
+                    template = main,
+                    usedColors = profiles.map { it.color },
+                    onCreate = { draft -> vm.createProfile(draft) { nav.popBackStack() } },
+                    onSave = { updated ->
+                        vm.updateProfile(updated.id) { updated }
+                        nav.popBackStack()
+                    },
+                    onDelete = {
+                        vm.deleteProfile(id)
+                        nav.popBackStack()
+                    },
+                )
             }
         }
     }
@@ -260,6 +300,7 @@ private fun MainScaffold(
             initialDate = request.date,
             today = history.today,
             editing = request.entry,
+            forProfile = switcher.foreign,
             onDismiss = { sheet = null },
             onSave = { draft ->
                 val editing = request.entry

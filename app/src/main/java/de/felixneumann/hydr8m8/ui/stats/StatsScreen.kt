@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.sp
 import de.felixneumann.hydr8m8.R
 import de.felixneumann.hydr8m8.domain.History
 import de.felixneumann.hydr8m8.ui.Format
+import de.felixneumann.hydr8m8.ui.ProfileSwitcherBar
 import de.felixneumann.hydr8m8.ui.components.SectionCard
+import de.felixneumann.hydr8m8.ui.profileTitle
 import de.felixneumann.hydr8m8.ui.theme.HydrTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -78,12 +80,13 @@ fun StatsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            stringResource(R.string.nav_stats),
+            profileTitle(stringResource(R.string.nav_stats)),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 8.dp),
         )
+        ProfileSwitcherBar()
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatTile(
                 stringResource(R.string.stat_total),

@@ -21,9 +21,9 @@ data class BodyProfile(
     val build: BodyBuild,
 ) {
     companion object {
-        val AGE_RANGE = 14..100
-        val HEIGHT_RANGE = 120..220
-        val WEIGHT_RANGE = 35..200
+        val AGE_RANGE = 1..100
+        val HEIGHT_RANGE = 70..220
+        val WEIGHT_RANGE = 8..200
         val DEFAULT = BodyProfile(Sex.FEMALE, 35, 170, 70, BodyBuild.NORMAL)
     }
 }
@@ -34,10 +34,10 @@ data class BodyProfile(
  * 1. Reference weight: the body weight; with obesity (BMI ≥ 30) the adjusted body weight
  *    `normal + 0.4 × (weight − normal)`, because fat tissue holds little water. The normal weight
  *    follows Devine (by sex and height), corrected by the body build (±10 %).
- * 2. Total water need: DGE reference values per kg by age – 40 ml (under 19), 35 ml (19–50),
- *    30 ml (51+).
+ * 2. Total water need: DGE reference values per kg by age – 95 ml (1–3 years), 75 ml (4–6),
+ *    60 ml (7–9), 50 ml (10–12), 40 ml (13–18), 35 ml (19–50), 30 ml (51+).
  * 3. Drinks: EFSA assumes ~20 % of water comes from food, so 80 % of the total is the drinking
- *    goal, rounded to 50 ml and kept within a safe range.
+ *    goal, rounded to 50 ml and kept within a safe range (lower for children).
  */
 object GoalCalculator {
     private const val CM_PER_INCH_BASE = 152.4 // 5 ft
@@ -49,6 +49,17 @@ object GoalCalculator {
     private const val DRINKS_SHARE = 0.8
     private const val ROUND_TO_ML = 50
     val RESULT_RANGE_ML = 1500..4000
+    val CHILD_RESULT_RANGE_ML = 500..2500
+    private const val ADULT_RANGE_FROM_AGE = 14
+
+    fun resultRangeMl(ageYears: Int): IntRange =
+        if (ageYears <
+            ADULT_RANGE_FROM_AGE
+        ) {
+            CHILD_RESULT_RANGE_ML
+        } else {
+            RESULT_RANGE_ML
+        }
 
     fun normalWeightKg(
         sex: Sex,
@@ -83,6 +94,10 @@ object GoalCalculator {
     /** DGE total water per kg body weight. */
     fun mlPerKg(ageYears: Int): Int =
         when {
+            ageYears < 4 -> 95
+            ageYears < 7 -> 75
+            ageYears < 10 -> 60
+            ageYears < 13 -> 50
             ageYears < 19 -> 40
             ageYears < 51 -> 35
             else -> 30
@@ -91,6 +106,6 @@ object GoalCalculator {
     fun recommendedMl(profile: BodyProfile): Int {
         val total = referenceWeightKg(profile) * mlPerKg(profile.ageYears)
         val drinks = (total * DRINKS_SHARE / ROUND_TO_ML).roundToInt() * ROUND_TO_ML
-        return drinks.coerceIn(RESULT_RANGE_ML)
+        return drinks.coerceIn(resultRangeMl(profile.ageYears))
     }
 }

@@ -3,10 +3,12 @@ package de.felixneumann.hydr8m8.ui.settings
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,7 +21,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,13 +34,17 @@ import de.felixneumann.hydr8m8.R
 import de.felixneumann.hydr8m8.data.AppSettings
 import de.felixneumann.hydr8m8.data.ThemeMode
 import de.felixneumann.hydr8m8.domain.BodyProfile
+import de.felixneumann.hydr8m8.domain.Profile
 import de.felixneumann.hydr8m8.domain.ReminderSettings
 import de.felixneumann.hydr8m8.domain.Surfaces
 import de.felixneumann.hydr8m8.domain.WeatherRules
+import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.system.AppLanguage
 import de.felixneumann.hydr8m8.system.Permissions
 import de.felixneumann.hydr8m8.system.rememberPermissionRequest
+import de.felixneumann.hydr8m8.ui.ColorDot
 import de.felixneumann.hydr8m8.ui.Format
+import de.felixneumann.hydr8m8.ui.ProfileSwitcherBar
 import de.felixneumann.hydr8m8.ui.components.BodyProfileForm
 import de.felixneumann.hydr8m8.ui.components.ChoiceSettingRow
 import de.felixneumann.hydr8m8.ui.components.NumberSettingRow
@@ -46,19 +54,34 @@ import de.felixneumann.hydr8m8.ui.components.SettingRow
 import de.felixneumann.hydr8m8.ui.components.SwitchRow
 import de.felixneumann.hydr8m8.ui.components.TimeSettingRow
 import de.felixneumann.hydr8m8.ui.components.WakeScheduleEditor
+import de.felixneumann.hydr8m8.ui.displayName
+import de.felixneumann.hydr8m8.ui.theme.HydrTheme
+import de.felixneumann.hydr8m8.ui.toColor
 import de.felixneumann.hydr8m8.update.UpdateState
 
 /** Changes the settings via a pure transform; persisted by the caller. */
 typealias SettingsUpdate = ((AppSettings) -> AppSettings) -> Unit
 
+/** Changes the selected profile via a pure transform; persisted by the caller. */
+typealias ProfileUpdate = ((Profile) -> Profile) -> Unit
+
+/**
+ * Settings tab. With additional profiles it is split: first the settings of the selected profile
+ * ("Profile · Oma"), then the app-wide ones.
+ */
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    profile: Profile,
+    profileCount: Int,
+    showProfileHeader: Boolean,
     currentGoalMl: Int,
     updateState: UpdateState,
     onUpdate: SettingsUpdate,
+    onUpdateProfile: ProfileUpdate,
     onSetGoal: (Int) -> Unit,
-    onApplyProfile: (BodyProfile) -> Unit,
+    onApplyBody: (BodyProfile) -> Unit,
+    onOpenProfiles: () -> Unit,
     onOpenPresets: () -> Unit,
     onOpenSurface: (String) -> Unit,
     onLocationGrant: () -> Unit,
@@ -78,12 +101,23 @@ fun SettingsScreen(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 8.dp),
         )
-        GoalSection(settings, currentGoalMl, onUpdate, onSetGoal, onApplyProfile)
-        AmountsSection(onOpenPresets, onOpenSurface)
-        SectionCard(title = stringResource(R.string.section_sleep)) {
-            WakeScheduleEditor(settings.schedule, { schedule -> onUpdate { it.copy(schedule = schedule) } })
+        ProfileSwitcherBar()
+        if (showProfileHeader) {
+            GroupHeader(
+                stringResource(R.string.settings_profile_header, profile.displayName()),
+                profile.color.toColor(),
+            )
         }
-        ReminderSection(settings.reminders) { change -> onUpdate { it.copy(reminders = change(it.reminders)) } }
+        GoalSection(profile, currentGoalMl, onSetGoal, onApplyBody)
+        SectionCard(title = stringResource(R.string.section_sleep)) {
+            WakeScheduleEditor(profile.settings.schedule, { schedule ->
+                onUpdateProfile { it.copy(settings = it.settings.copy(schedule = schedule)) }
+            })
+        }
+        ReminderSection(profile, onUpdateProfile)
+        if (showProfileHeader) GroupHeader(stringResource(R.string.settings_general_header), null)
+        ProfilesSection(profileCount, onOpenProfiles)
+        AmountsSection(onOpenPresets, onOpenSurface)
         WeatherSection(settings.weather, onLocationGrant) { change ->
             onUpdate { it.copy(weather = change(it.weather)) }
         }
@@ -95,20 +129,40 @@ fun SettingsScreen(
     }
 }
 
+/** "● PROFILE · OMA" / "GENERAL" above a group of sections. */
+@Composable
+private fun GroupHeader(
+    text: String,
+    dot: Color?,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, start = 2.dp)) {
+        if (dot != null) {
+            ColorDot(dot)
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text.uppercase(),
+            fontSize = 12.sp,
+            letterSpacing = 1.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = HydrTheme.colors.muted,
+        )
+    }
+}
+
 @Composable
 private fun GoalSection(
-    settings: AppSettings,
+    profile: Profile,
     goalMl: Int,
-    onUpdate: SettingsUpdate,
     onSetGoal: (Int) -> Unit,
-    onApplyProfile: (BodyProfile) -> Unit,
+    onApplyBody: (BodyProfile) -> Unit,
 ) {
     var calculating by remember { mutableStateOf(false) }
     SectionCard(title = stringResource(R.string.section_goal)) {
         NumberSettingRow(
             stringResource(R.string.daily_goal),
             goalMl,
-            range = 500..5000,
+            range = GOAL_RANGE_ML,
             step = 50,
             format = Format::litres,
             onChange = onSetGoal,
@@ -120,18 +174,12 @@ private fun GoalSection(
             { calculating = true },
             supporting = stringResource(R.string.calculate_goal_hint),
         )
-        TimeSettingRow(
-            stringResource(R.string.day_start),
-            settings.dayStart,
-            { t -> onUpdate { it.copy(dayStart = t) } },
-            supporting = stringResource(R.string.day_start_hint),
-        )
     }
     if (calculating) {
         GoalCalculatorDialog(
-            initial = settings.bodyProfile ?: BodyProfile.DEFAULT,
+            initial = profile.settings.bodyProfile ?: BodyProfile.DEFAULT,
             onApply = {
-                onApplyProfile(it)
+                onApplyBody(it)
                 calculating = false
             },
             onDismiss = { calculating = false },
@@ -139,8 +187,11 @@ private fun GoalSection(
     }
 }
 
+/** Daily goals that can be set by hand (children need less than adults). */
+internal val GOAL_RANGE_ML = 300..5000
+
 @Composable
-private fun GoalCalculatorDialog(
+internal fun GoalCalculatorDialog(
     initial: BodyProfile,
     onApply: (BodyProfile) -> Unit,
     onDismiss: () -> Unit,
@@ -153,6 +204,21 @@ private fun GoalCalculatorDialog(
         confirmButton = { TextButton(onClick = { onApply(profile) }) { Text(stringResource(R.string.apply_goal)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun ProfilesSection(
+    count: Int,
+    onOpenProfiles: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.profiles_title)) {
+        SettingRow(
+            stringResource(R.string.manage_profiles),
+            if (count > 1) "$count ›" else "›",
+            onOpenProfiles,
+            supporting = stringResource(R.string.manage_profiles_hint),
+        )
+    }
 }
 
 @Composable
@@ -169,15 +235,45 @@ private fun AmountsSection(
     }
 }
 
+/**
+ * Reminders of the selected profile. The main profile keeps its reminder switch; an additional
+ * profile has one opt-in switch for all its notifications (reminders and milestones), which only
+ * come while the phone owner is awake, too.
+ */
 @Composable
 private fun ReminderSection(
-    r: ReminderSettings,
-    onChange: ((ReminderSettings) -> ReminderSettings) -> Unit,
+    profile: Profile,
+    onUpdateProfile: ProfileUpdate,
 ) {
+    val context = LocalContext.current
+    val r = profile.settings.reminders
+    val onChange: ((ReminderSettings) -> ReminderSettings) -> Unit = { change ->
+        onUpdateProfile { it.copy(settings = it.settings.copy(reminders = change(it.settings.reminders))) }
+    }
+    val permission = rememberPermissionRequest { }
     val minuteUnit = stringResource(R.string.minutes_short)
     val minutesFormat: (Int) -> String = { "$it $minuteUnit" }
     SectionCard(title = stringResource(R.string.section_reminders)) {
-        SwitchRow(stringResource(R.string.reminders_enabled), r.enabled, { v -> onChange { it.copy(enabled = v) } })
+        if (profile.isMain) {
+            SwitchRow(stringResource(R.string.reminders_enabled), r.enabled, { v -> onChange { it.copy(enabled = v) } })
+        } else {
+            SwitchRow(
+                stringResource(R.string.profile_notifications),
+                profile.notificationsEnabled,
+                { v ->
+                    onUpdateProfile { it.copy(notificationsEnabled = v) }
+                    if (v && !Notifications.canPost(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                },
+                supporting = stringResource(R.string.profile_notifications_hint, profile.displayName()),
+            )
+            if (!profile.notificationsEnabled) return@SectionCard
+            SettingRow(
+                stringResource(R.string.profile_sound_details),
+                "›",
+                { context.startActivity(Notifications.channelSettingsIntent(context, profile)) },
+                supporting = stringResource(R.string.profile_sound_details_hint),
+            )
+        }
         NumberSettingRow(
             stringResource(R.string.reminder_interval),
             r.intervalMinutes,
@@ -287,6 +383,12 @@ private fun ExtrasSection(
     onUpdate: SettingsUpdate,
 ) {
     SectionCard(title = stringResource(R.string.section_extras)) {
+        TimeSettingRow(
+            stringResource(R.string.day_start),
+            settings.dayStart,
+            { t -> onUpdate { it.copy(dayStart = t) } },
+            supporting = stringResource(R.string.day_start_hint),
+        )
         SwitchRow(
             stringResource(R.string.live_update),
             settings.liveUpdateEnabled,

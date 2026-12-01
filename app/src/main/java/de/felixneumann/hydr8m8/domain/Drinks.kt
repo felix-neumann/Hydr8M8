@@ -59,6 +59,7 @@ data class Entry(
     val abvPercent: Double?,
     val icon: DrinkIcon,
     val createdAt: Instant,
+    val profileId: Long = Profiles.MAIN_ID,
 ) {
     /** Water counted toward intake. Alcohol never counts. */
     val waterMl: Int get() = if (kind == DrinkKind.WATER) volumeMl else 0

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,12 +32,16 @@ import de.felixneumann.hydr8m8.domain.BuiltInPresets
 import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
 import de.felixneumann.hydr8m8.domain.Entry
+import de.felixneumann.hydr8m8.domain.Profile
+import de.felixneumann.hydr8m8.ui.ColorDot
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.components.DatePickerDialogFor
 import de.felixneumann.hydr8m8.ui.components.DrinkForm
 import de.felixneumann.hydr8m8.ui.components.PresetNameField
 import de.felixneumann.hydr8m8.ui.components.TimePickerDialog
 import de.felixneumann.hydr8m8.ui.components.rememberDrinkDraft
+import de.felixneumann.hydr8m8.ui.displayName
+import de.felixneumann.hydr8m8.ui.toColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -68,6 +73,7 @@ fun EntrySheet(
     modifier: Modifier = Modifier,
     editing: Entry? = null,
     onDelete: (() -> Unit)? = null,
+    forProfile: Profile? = null,
 ) {
     val zone = ZoneId.systemDefault()
     val defaultIcon = BuiltInPresets.defaultIcon(DrinkKind.WATER)
@@ -100,6 +106,18 @@ fun EntrySheet(
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding(),
         ) {
+            if (forProfile != null) {
+                // Second guard against logging for the wrong person.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+                    ColorDot(forProfile.color.toColor())
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        stringResource(R.string.entry_for_profile, forProfile.displayName()),
+                        color = forProfile.color.toColor(),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
             DrinkForm(drink, showStepButtons = true)
 
             Spacer(Modifier.height(8.dp))
@@ -135,7 +153,9 @@ fun EntrySheet(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {
                 val label =
-                    if (editing == null) {
+                    if (editing == null && forProfile != null) {
+                        stringResource(R.string.add_volume_for, Format.volume(drink.volumeMl), forProfile.displayName())
+                    } else if (editing == null) {
                         stringResource(R.string.add_volume, Format.volume(drink.volumeMl))
                     } else {
                         stringResource(R.string.save)
