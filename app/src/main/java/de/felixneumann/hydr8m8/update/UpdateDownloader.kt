@@ -1,6 +1,6 @@
 package de.felixneumann.hydr8m8.update
 
-import android.content.ActivityNotFoundException
+import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -9,8 +9,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import de.felixneumann.hydr8m8.R
+import de.felixneumann.hydr8m8.domain.AppVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -59,30 +62,44 @@ class UpdateDownloader(
                 val result = verify(temp)
                 if (result != UpdateVerification.Result.Ok) return@withContext DownloadOutcome.Rejected(result)
                 publish(temp, "Hydr8M8-${release.version}.apk")
+                prefs.edit { putString(KEY_LAST_VERSION, release.version.toString()) }
                 DownloadOutcome.Verified
             } finally {
                 temp.delete()
             }
         }
 
-    /** Opens the system file manager in the Download folder, where tapping the APK installs it. */
-    fun openFolder() {
-        val folder =
-            DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, "primary:$RELATIVE_DIR")
-        val view =
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            context.startActivity(view)
-        } catch (_: ActivityNotFoundException) {
-            // Some file managers cannot open a folder directly; open the app and let the dialog
-            // text tell the user where the file is.
-            context.startActivity(
-                Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_FILES)
+    /**
+     * Opens the system file manager in the Download folder, where tapping the APK installs it. Tries
+     * the folder directly, then the system download list, then the files app; not every device has
+     * a handler for each. Returns false (and tells the user) when none could be opened.
+     */
+    fun openFolder(): Boolean {
+        val folder = DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, "primary:$RELATIVE_DIR")
+        val attempts =
+            listOf(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent
+                    .makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_FILES)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
-        }
+        val opened = attempts.any { runCatching { context.startActivity(it) }.isSuccess }
+        if (!opened) Toast.makeText(context, R.string.update_folder_failed, Toast.LENGTH_LONG).show()
+        return opened
+    }
+
+    /** True if the verified file of [version] is still in the Download folder, i.e. only installing is left. */
+    fun hasPublished(version: AppVersion): Boolean {
+        val uri = prefs.getString(KEY_LAST_URI, null)?.toUri() ?: return false
+        if (prefs.getString(KEY_LAST_VERSION, null) != version.toString()) return false
+        return runCatching {
+            context.contentResolver
+                .query(uri, arrayOf(MediaStore.MediaColumns._ID), null, null, null)
+                ?.use { it.moveToFirst() } == true
+        }.getOrDefault(false)
     }
 
     /** Deletes the last published update file (before a new download and once it is installed). */
@@ -90,7 +107,10 @@ class UpdateDownloader(
         prefs.getString(KEY_LAST_URI, null)?.let { uri ->
             runCatching { context.contentResolver.delete(uri.toUri(), null, null) }
         }
-        prefs.edit { remove(KEY_LAST_URI) }
+        prefs.edit {
+            remove(KEY_LAST_URI)
+            remove(KEY_LAST_VERSION)
+        }
     }
 
     private suspend fun fetch(
@@ -180,6 +200,7 @@ class UpdateDownloader(
         private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
         private const val APK_MIME = "application/vnd.android.package-archive"
         private const val KEY_LAST_URI = "last_update_uri"
+        private const val KEY_LAST_VERSION = "last_update_version"
         private const val TIMEOUT_MS = 30_000
         private const val BUFFER_BYTES = 64 * 1024
     }

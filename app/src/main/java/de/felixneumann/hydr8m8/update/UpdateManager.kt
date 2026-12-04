@@ -92,7 +92,9 @@ class UpdateManager(
                         onFailure = { UpdateState.Failed(UpdateFailure.NETWORK) },
                     )
                 _state.value = result
-                if (manual || result is UpdateState.Available) _dialogVisible.value = true
+                if (manual || result is UpdateState.Available || result is UpdateState.ReadyToInstall) {
+                    _dialogVisible.value = true
+                }
             }
     }
 
@@ -105,6 +107,11 @@ class UpdateManager(
 
             !UpdateVerification.isTrustedAssetUrl(release.apkUrl, repo) -> {
                 UpdateState.Failed(UpdateFailure.UNTRUSTED_SOURCE, release)
+            }
+
+            // Downloaded earlier but not installed yet: do not offer the download again.
+            downloader.hasPublished(release.version) -> {
+                UpdateState.ReadyToInstall(release)
             }
 
             else -> {
@@ -155,8 +162,7 @@ class UpdateManager(
 
     /** Hands over to the system: opens the folder where the user taps the APK to install it. */
     fun install() {
-        downloader.openFolder()
-        _dialogVisible.value = false
+        if (downloader.openFolder()) _dialogVisible.value = false
     }
 
     fun dismiss() {

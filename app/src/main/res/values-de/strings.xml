@@ -252,7 +252,7 @@
     <string name="update_retry">Erneut versuchen</string>
     <string name="update_ready_short">Bereit zur Installation</string>
     <string name="update_ready_title">Version %1$s heruntergeladen</string>
-    <string name="update_ready_text">Die Datei wurde geprüft (von Hydr8M8 signiert, neuere Version) und unter Dokumente › Hydr8M8 gespeichert. Tippe auf „Ordner öffnen“ und dann auf die Datei Hydr8M8-….apk – Android installiert das Update. Deine Daten bleiben erhalten.</string>
+    <string name="update_ready_text">Die Datei wurde geprüft (von Hydr8M8 signiert, neuere Version) und im Ordner Download gespeichert. Tippe auf „Ordner öffnen“ und dann auf die Datei Hydr8M8-….apk – Android installiert das Update. Deine Daten bleiben erhalten.</string>
     <string name="update_open_downloads">Ordner öffnen</string>
     <string name="update_error_network">GitHub ist nicht erreichbar. Prüfe deine Internetverbindung.</string>
     <string name="update_error_untrusted">Der Download stammt nicht aus dem offiziellen Hydr8M8-Repository und wurde blockiert.</string>
@@ -357,4 +357,5 @@
     <string name="usage_count">%1$d× · %2$s</string>
     <string name="show_all">Alle anzeigen (%1$d)</string>
     <string name="show_less">Weniger anzeigen</string>
+    <string name="update_folder_failed">Der Ordner ließ sich nicht öffnen. Öffne die Dateien-App und suche im Ordner Download nach Hydr8M8-….apk.</string>
 </resources>
