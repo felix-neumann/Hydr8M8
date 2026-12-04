@@ -1,5 +1,7 @@
 package de.felixneumann.hydr8m8.domain
 
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -20,6 +22,16 @@ data class DaySummary(
                 AlcoholMath.gramsOfAlcohol(it.volumeMl, it.abvPercent ?: 0.0)
             }
 }
+
+/** How often one kind of drink was used in a period. */
+data class DrinkUsage(
+    val kind: DrinkKind,
+    val icon: DrinkIcon,
+    val volumeMl: Int,
+    val abvPercent: Double?,
+    val count: Int,
+    val totalMl: Int,
+)
 
 /**
  * Everything derived from the raw data: per-day summaries, streak and totals. Recomputed from
@@ -72,4 +84,64 @@ class History(
             .takeWhile { !it.isAfter(toInclusive) }
             .map { day(it) }
             .toList()
+
+    /**
+     * Average water per hour of the day (24 values, clock time) over the tracked days between [from]
+     * and [toInclusive]. Days before the first entry do not dilute the average.
+     */
+    fun hourOfDayAverage(
+        from: LocalDate,
+        toInclusive: LocalDate,
+    ): List<Int> {
+        val start = firstDate?.let { maxOf(from, it) } ?: return List(HOURS_PER_DAY) { 0 }
+        val end = minOf(toInclusive, today)
+        if (end.isBefore(start)) return List(HOURS_PER_DAY) { 0 }
+        val sums = LongArray(HOURS_PER_DAY)
+        days(start, end).forEach { d ->
+            d.entries.forEach { sums[it.at.atZone(clock.zone).hour] += it.waterMl.toLong() }
+        }
+        val dayCount = ChronoUnit.DAYS.between(start, end) + 1
+        return sums.map { (it / dayCount).toInt() }
+    }
+
+    /** Water per hour for every hour from the start of [from] to the end of [toInclusive]. */
+    fun hourlySeries(
+        from: LocalDate,
+        toInclusive: LocalDate,
+    ): List<Int> {
+        val origin = clock.startOf(from)
+        val hours = (ChronoUnit.DAYS.between(from, toInclusive) + 1).toInt() * HOURS_PER_DAY
+        val series = IntArray(hours)
+        days(from, toInclusive).forEach { d ->
+            d.entries.forEach {
+                val slot = Duration.between(origin, it.at).toHours().toInt()
+                if (slot in 0 until hours) series[slot] += it.waterMl
+            }
+        }
+        return series.toList()
+    }
+
+    /** Start of hour slot [slot] of [hourlySeries], counted from the start of [from]. */
+    fun slotStart(
+        from: LocalDate,
+        slot: Int,
+    ): Instant = clock.startOf(from).plus(Duration.ofHours(slot.toLong()))
+
+    /** Drinks used between [from] and [toInclusive], most often used first. */
+    fun drinkUsage(
+        from: LocalDate,
+        toInclusive: LocalDate,
+    ): List<DrinkUsage> =
+        days(from, toInclusive)
+            .flatMap { it.entries }
+            .groupBy { listOf(it.kind, it.icon, it.volumeMl, it.abvPercent) }
+            .values
+            .map { list ->
+                val e = list.first()
+                DrinkUsage(e.kind, e.icon, e.volumeMl, e.abvPercent, list.size, list.sumOf { it.volumeMl })
+            }.sortedWith(compareByDescending<DrinkUsage> { it.count }.thenByDescending { it.totalMl })
+
+    private companion object {
+        const val HOURS_PER_DAY = 24
+    }
 }

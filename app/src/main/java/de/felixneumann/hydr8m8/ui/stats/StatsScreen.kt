@@ -1,34 +1,45 @@
 package de.felixneumann.hydr8m8.ui.stats
 
+import android.content.res.Resources
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,15 +47,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.felixneumann.hydr8m8.R
+import de.felixneumann.hydr8m8.domain.DrinkUsage
 import de.felixneumann.hydr8m8.domain.History
+import de.felixneumann.hydr8m8.domain.Preset
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.ProfileSwitcherBar
+import de.felixneumann.hydr8m8.ui.components.DrinkIconView
 import de.felixneumann.hydr8m8.ui.components.SectionCard
+import de.felixneumann.hydr8m8.ui.label
 import de.felixneumann.hydr8m8.ui.profileTitle
 import de.felixneumann.hydr8m8.ui.theme.HydrTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
@@ -57,6 +74,7 @@ private data class Bar(
 )
 
 private const val WEEK_DAYS = 7L
+private const val HOURS_PER_DAY = 24
 private const val MONTHS_PER_YEAR = 12L
 private const val ALCOHOL_WEEKS = 8L
 private const val TOTAL_TWO_DECIMALS_BELOW_ML = 100_000L
@@ -65,11 +83,15 @@ private const val TOTAL_TWO_DECIMALS_BELOW_ML = 100_000L
 fun StatsScreen(
     history: History,
     modifier: Modifier = Modifier,
+    presets: List<Preset> = emptyList(),
 ) {
     val colors = HydrTheme.colors
     var range by rememberSaveable { mutableIntStateOf(0) }
+    var view by rememberSaveable { mutableIntStateOf(VIEW_DAYS) }
     val locale = LocalConfiguration.current.locales[0]
+    val resources = LocalResources.current
     val bars = remember(history, range) { bars(history, range, locale) }
+    val timeChart = remember(history, range, view, locale) { timeChart(history, range, view, locale, resources) }
     val streak = history.streak
 
     Column(
@@ -135,16 +157,38 @@ fun StatsScreen(
                     ) { Text(stringResource(label)) }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth(VIEW_SWITCH_WIDTH)) {
+                listOf(R.string.view_days, R.string.view_time_of_day, R.string.view_course).forEachIndexed { i, label ->
+                    SegmentedButton(
+                        selected = view == i,
+                        onClick = { view = i },
+                        shape = SegmentedButtonDefaults.itemShape(i, 3),
+                    ) { Text(stringResource(label), fontSize = 12.sp, maxLines = 1) }
+                }
+            }
             Spacer(Modifier.height(12.dp))
-            BarChart(bars, colors.water, colors.track, colors.muted)
-            val avg = bars.filter { it.valueMl > 0 }.map { it.valueMl }.average().takeIf { !it.isNaN() } ?: 0.0
-            Text(
-                stringResource(R.string.chart_average, Format.litres(avg.toInt())),
-                fontSize = 12.sp,
-                color = colors.muted,
-                modifier = Modifier.padding(top = 6.dp),
-            )
+            if (view == VIEW_DAYS) {
+                BarChart(bars, colors.water, colors.track, colors.muted)
+                val avg = bars.filter { it.valueMl > 0 }.map { it.valueMl }.average().takeIf { !it.isNaN() } ?: 0.0
+                Text(
+                    stringResource(R.string.chart_average, Format.litres(avg.toInt())),
+                    fontSize = 12.sp,
+                    color = colors.muted,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            } else {
+                AreaChart(timeChart.values, timeChart.xLabels, { Format.volume(it) }, timeChart.tooltip)
+                Text(
+                    timeChart.caption + " · " + stringResource(R.string.chart_tap_hint),
+                    fontSize = 12.sp,
+                    color = colors.muted,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
+
+        MostUsedCard(history, range, presets)
 
         SectionCard(title = stringResource(R.string.alcohol_per_week)) {
             val weeks = remember(history) { alcoholWeeks(history) }
@@ -159,6 +203,161 @@ fun StatsScreen(
         }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+private const val VIEW_DAYS = 0
+private const val VIEW_TIME_OF_DAY = 1
+private const val VIEW_SWITCH_WIDTH = 0.85f
+private const val MOST_USED_COLLAPSED = 5
+private const val BAR_HEIGHT_DP = 6
+private val SIX_HOURS = listOf(0, 6, 12, 18)
+
+private class TimeChartData(
+    val values: List<Int>,
+    val xLabels: List<Pair<Int, String>>,
+    val caption: String,
+    val tooltip: (Int) -> String,
+)
+
+/** First and last day of the period shown for [range]. */
+private fun rangeDates(
+    history: History,
+    range: Int,
+): Pair<LocalDate, LocalDate> =
+    when (range) {
+        0 -> history.today.minusDays(WEEK_DAYS - 1) to history.today
+        1 -> history.today.withDayOfMonth(1) to history.today
+        else -> YearMonth.from(history.today).minusMonths(MONTHS_PER_YEAR - 1).atDay(1) to history.today
+    }
+
+private fun timeChart(
+    history: History,
+    range: Int,
+    view: Int,
+    locale: Locale,
+    resources: Resources,
+): TimeChartData {
+    val (from, to) = rangeDates(history, range)
+    if (view == VIEW_TIME_OF_DAY) {
+        val values = history.hourOfDayAverage(from, to)
+        return TimeChartData(
+            values,
+            SIX_HOURS.map { it to "$it" } + ((values.size - 1) to "${values.size - 1}"),
+            resources.getString(R.string.chart_caption_hour),
+        ) { h ->
+            resources.getString(
+                R.string.chart_tip_hour,
+                Format.time(LocalTime.of(h, 0)),
+                Format.time(LocalTime.of((h + 1) % values.size, 0)),
+                Format.volume(values[h]),
+            )
+        }
+    }
+    if (range == 0) {
+        val values = history.hourlySeries(from, to)
+        val days = values.size / HOURS_PER_DAY
+        return TimeChartData(
+            values,
+            (0 until days).map { d ->
+                d * HOURS_PER_DAY to from.plusDays(d.toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+            },
+            resources.getString(R.string.chart_caption_hourly),
+        ) { i ->
+            val at = history.slotStart(from, i).atZone(ZoneId.systemDefault())
+            "${at.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${Format.time(at.toLocalTime())} · " +
+                Format.volume(values[i])
+        }
+    }
+    val days = history.days(from, to)
+    val values = days.map { it.waterMl }
+    val labels =
+        days.withIndex().mapNotNull { (i, d) ->
+            when {
+                range == 1 && (d.date.dayOfMonth == 1 || d.date.dayOfMonth % 5 == 0) -> i to "${d.date.dayOfMonth}"
+                range == 2 && d.date.dayOfMonth == 1 -> i to d.date.month.getDisplayName(TextStyle.NARROW, locale)
+                else -> null
+            }
+        }
+    return TimeChartData(values, labels, resources.getString(R.string.chart_caption_daily)) { i ->
+        "${Format.date(days[i].date)} · ${Format.volume(values[i])}"
+    }
+}
+
+/** Ranking of the drinks (amount and kind) used most often in the selected period. */
+@Composable
+private fun MostUsedCard(
+    history: History,
+    range: Int,
+    presets: List<Preset>,
+) {
+    val colors = HydrTheme.colors
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val usage = remember(history, range) { rangeDates(history, range).let { history.drinkUsage(it.first, it.second) } }
+    SectionCard(title = stringResource(R.string.most_used)) {
+        if (usage.isEmpty()) {
+            Text(stringResource(R.string.most_used_empty), color = colors.muted, fontSize = 13.sp)
+            return@SectionCard
+        }
+        val top = usage.first().count.coerceAtLeast(1)
+        (if (expanded) usage else usage.take(MOST_USED_COLLAPSED)).forEach { u ->
+            Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                DrinkIconView(u.icon, size = 28.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text(usageName(u, presets), fontSize = 14.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.usage_count, u.count, Format.volume(u.totalMl)),
+                            fontSize = 12.sp,
+                            color = colors.muted,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .padding(top = 4.dp)
+                            .fillMaxWidth()
+                            .height(BAR_HEIGHT_DP.dp)
+                            .clip(RoundedCornerShape(BAR_HEIGHT_DP.dp))
+                            .background(colors.track),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(u.count.toFloat() / top)
+                                .fillMaxHeight()
+                                .background(colors.forKind(u.kind)),
+                        )
+                    }
+                }
+            }
+        }
+        if (usage.size > MOST_USED_COLLAPSED) {
+            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text(
+                    if (expanded) {
+                        stringResource(R.string.show_less)
+                    } else {
+                        stringResource(R.string.show_all, usage.size)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Preset name if the user named one for exactly this drink, otherwise the icon's name; plus amount (and ABV). */
+@Composable
+private fun usageName(
+    u: DrinkUsage,
+    presets: List<Preset>,
+): String {
+    val amount = Format.volume(u.volumeMl) + (u.abvPercent?.let { " · " + Format.abv(it) } ?: "")
+    val named =
+        presets.firstOrNull {
+            it.name != null && it.kind == u.kind && it.icon == u.icon && it.volumeMl == u.volumeMl &&
+                it.abvPercent == u.abvPercent
+        }
+    return "${named?.name ?: stringResource(u.icon.label())} · $amount"
 }
 
 @Composable

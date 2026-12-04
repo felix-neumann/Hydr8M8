@@ -140,6 +140,18 @@ interface EntryDao {
     @Query("DELETE FROM entries WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM entries WHERE profileId = :profileId AND createdAtMillis = :createdAtMillis")
+    suspend fun createdTogether(
+        profileId: Long,
+        createdAtMillis: Long,
+    ): List<EntryEntity>
+
+    @Query("DELETE FROM entries WHERE profileId = :profileId AND createdAtMillis = :createdAtMillis")
+    suspend fun deleteCreatedTogether(
+        profileId: Long,
+        createdAtMillis: Long,
+    )
+
     @Query("DELETE FROM entries WHERE profileId = :profileId")
     suspend fun deleteFor(profileId: Long)
 

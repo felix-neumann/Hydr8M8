@@ -1,5 +1,6 @@
 package de.felixneumann.hydr8m8.ui
 
+import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import de.felixneumann.hydr8m8.R
@@ -7,6 +8,7 @@ import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
 import de.felixneumann.hydr8m8.domain.MateMood
 import de.felixneumann.hydr8m8.domain.Preset
+import de.felixneumann.hydr8m8.domain.UndoResult
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -78,6 +80,14 @@ object Format {
             volume(preset.volumeMl)
         }
 }
+
+/** Toast/snackbar text for an undo; an amount that was spread over a period is reported as one. */
+fun Resources.undoMessage(undone: UndoResult): String =
+    if (undone.count > 1) {
+        getString(R.string.undo_done_many, Format.volume(undone.totalMl), undone.count)
+    } else {
+        getString(R.string.undo_done, Format.volume(undone.last.volumeMl), Format.time(undone.last.at))
+    }
 
 @StringRes
 fun DrinkKind.label(): Int = if (this == DrinkKind.ALCOHOL) R.string.kind_alcohol else R.string.kind_water

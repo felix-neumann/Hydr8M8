@@ -17,6 +17,7 @@ import de.felixneumann.hydr8m8.domain.Preset
 import de.felixneumann.hydr8m8.domain.Profile
 import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.Surfaces
+import de.felixneumann.hydr8m8.domain.UndoResult
 import de.felixneumann.hydr8m8.sound.Sound
 import de.felixneumann.hydr8m8.ui.onboarding.OnboardingResult
 import de.felixneumann.hydr8m8.update.ReleaseInfo
@@ -42,10 +43,13 @@ sealed interface UiEvent {
     data class Logged(
         val entry: Entry,
         val profile: Profile?,
+        /** More than one when an amount was spread over a period. */
+        val count: Int = 1,
+        val totalMl: Int = entry.volumeMl,
     ) : UiEvent
 
     data class Undone(
-        val entry: Entry?,
+        val undone: UndoResult?,
     ) : UiEvent
 }
 
@@ -145,6 +149,22 @@ class MainViewModel(
         viewModelScope.launch { onLogged(c.actions.log(profileId, kind, volumeMl, abvPercent, icon, at)) }
     }
 
+    /** Logs [volumeMl] spread over [start]..[end], one portion every [stepMinutes]. */
+    fun logSpread(
+        kind: DrinkKind,
+        volumeMl: Int,
+        abvPercent: Double?,
+        icon: DrinkIcon,
+        start: Instant,
+        end: Instant,
+        stepMinutes: Int,
+    ) {
+        val profileId = currentProfileId
+        viewModelScope.launch {
+            onLogged(c.actions.logSpread(profileId, kind, volumeMl, abvPercent, icon, start, end, stepMinutes))
+        }
+    }
+
     private fun onLogged(result: LogResult) {
         val sound =
             when {
@@ -154,7 +174,7 @@ class MainViewModel(
             }
         c.sounds.play(sound, settings.value?.soundsEnabled ?: true)
         val profile = profiles.value.firstOrNull { it.id == result.entry.profileId }?.takeUnless { it.isMain }
-        _events.tryEmit(UiEvent.Logged(result.entry, profile))
+        _events.tryEmit(UiEvent.Logged(result.entry, profile, result.count, result.totalMl))
     }
 
     /** Undoes the last entry of the selected profile. */

@@ -8,6 +8,8 @@ import de.felixneumann.hydr8m8.domain.Milestone
 import de.felixneumann.hydr8m8.domain.Milestones
 import de.felixneumann.hydr8m8.domain.Profile
 import de.felixneumann.hydr8m8.domain.Profiles
+import de.felixneumann.hydr8m8.domain.TimeSpread
+import de.felixneumann.hydr8m8.domain.UndoResult
 import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.widget.WidgetUpdater
 import kotlinx.coroutines.sync.Mutex
@@ -20,6 +22,9 @@ data class LogResult(
     val goalJustReached: Boolean,
     val newMilestone: Milestone?,
     val history: History,
+    /** More than one when an amount was spread over a period; [entry] is then the last portion. */
+    val count: Int = 1,
+    val totalMl: Int = entry.volumeMl,
 )
 
 /** Fresh state of every profile after a refresh. */
@@ -66,6 +71,28 @@ class HydrationActions(
         return LogResult(entry, goalJustReached, refresh.milestones[profileId], after)
     }
 
+    /** Logs [totalMl] spread over [start]..[end], one portion every [stepMinutes]. */
+    suspend fun logSpread(
+        profileId: Long,
+        kind: DrinkKind,
+        totalMl: Int,
+        abvPercent: Double?,
+        icon: DrinkIcon,
+        start: Instant,
+        end: Instant,
+        stepMinutes: Int,
+    ): LogResult {
+        val before = c.repository.historyNow(profileId)
+        val portions = TimeSpread.split(totalMl, start, end, stepMinutes)
+        val entries = c.repository.logSpread(profileId, kind, abvPercent, icon, portions)
+        c.repository.setSnoozedUntil(profileId, null)
+        val refresh = refreshAll()
+        val after = refresh.histories[profileId] ?: c.repository.historyNow(profileId)
+        val date = c.repository.dayClock().logicalDate(entries.last().at)
+        val goalJustReached = !before.day(date).reached && after.day(date).reached
+        return LogResult(entries.last(), goalJustReached, refresh.milestones[profileId], after, entries.size, totalMl)
+    }
+
     suspend fun updateEntry(entry: Entry) {
         c.repository.updateEntry(entry)
         refreshAll()
@@ -77,7 +104,7 @@ class HydrationActions(
     }
 
     /** Undoes the last entry of [profileId], or of any profile when null. */
-    suspend fun undoLast(profileId: Long? = null): Entry? {
+    suspend fun undoLast(profileId: Long? = null): UndoResult? {
         val removed = c.repository.undoLast(profileId)
         if (removed != null) refreshAll()
         return removed

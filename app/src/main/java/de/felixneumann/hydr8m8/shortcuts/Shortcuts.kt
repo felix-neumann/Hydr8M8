@@ -23,6 +23,7 @@ import de.felixneumann.hydr8m8.ui.BrandColors
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.displayName
 import de.felixneumann.hydr8m8.ui.drawable
+import de.felixneumann.hydr8m8.ui.undoMessage
 import kotlinx.coroutines.launch
 
 /**
@@ -146,8 +147,7 @@ class ShortcutActivity : Activity() {
                 when (action) {
                     ACTION_UNDO -> {
                         c.actions.undoLast()?.let {
-                            val text = getString(R.string.undo_done, Format.volume(it.volumeMl), Format.time(it.at))
-                            withProfile(c.repository.profile(it.profileId), text)
+                            withProfile(c.repository.profile(it.last.profileId), resources.undoMessage(it))
                         } ?: getString(R.string.undo_nothing)
                     }
 

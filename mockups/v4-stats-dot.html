@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hydr8M8 – Mockups v4 · Statistik & Zeitraum-Eintrag</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg0:#071a2c; --bg1:#0b2c48; --card:#10385a; --line:#2f5b82; --txt:#e6f3ff; --mut:#8fb5d6; --acc:#3fa7ff; --accd:#04223d; --alc:#f2b6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Roboto, system-ui, sans-serif; background:#e9eef3; color:#1b1f24; }
+  header { padding:32px 40px 0; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  h2 { margin:44px 40px 4px; font-size:22px; }
+  p.lead { margin:0 40px 12px; color:#5d6670; max-width:980px; line-height:1.45; }
+  .row { display:flex; flex-wrap:wrap; gap:36px; padding:16px 40px 8px; align-items:flex-start; }
+  .variant { display:flex; flex-direction:column; gap:10px; }
+  .tag { font-weight:700; font-size:15px; }
+  .tag small { display:block; font-weight:400; color:#5d6670; max-width:300px; margin-top:2px; line-height:1.4; }
+  .rec { color:#0a7d3b; }
+
+  .phone { width:300px; height:640px; border-radius:38px; border:9px solid #111; position:relative; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.18);
+           background:linear-gradient(180deg,var(--bg0),var(--bg1)); color:var(--txt); }
+  .status { height:26px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:11px; font-weight:600; color:#cfe4f7; }
+  .punch { position:absolute; top:7px; left:50%; width:12px; height:12px; margin-left:-6px; background:#000; border-radius:50%; z-index:3; }
+  .screen { padding:6px 18px; height:520px; overflow:hidden; position:relative; }
+  .navbar { position:absolute; bottom:0; left:0; right:0; height:58px; display:flex; justify-content:space-around; align-items:center; font-size:10px; background:rgba(255,255,255,.04); color:var(--mut); }
+  .navbar div { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .navbar i { display:block; width:22px; height:22px; border-radius:7px; background:#1d4466; }
+  .navbar .on { color:var(--acc); } .navbar .on i { background:var(--acc); }
+  .t { font-size:20px; font-weight:700; margin:4px 0 8px; }
+
+  .card { background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:16px; padding:10px 12px; margin-top:10px; font-size:12px; }
+  .card h4 { margin:0 0 8px; font-size:13px; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:16px; overflow:hidden; font-size:11px; }
+  .seg span { flex:1; text-align:center; padding:6px 0; color:#cfe4f7; }
+  .seg span.on { background:#1d4f7c; color:#fff; font-weight:600; }
+  .seg.small { margin-top:8px; width:70%; } .seg.small span { padding:4px 0; }
+  .muted { color:var(--mut); font-size:11px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:14px; padding:7px 10px; font-size:10px; color:var(--mut); }
+  .tile b { display:block; font-size:16px; color:var(--txt); }
+
+  svg.chart { width:100%; height:auto; display:block; touch-action:none; cursor:pointer; }
+  .tip { position:absolute; pointer-events:none; background:#e6f3ff; color:#04223d; border-radius:8px; padding:3px 7px; font-size:10px; font-weight:600; white-space:nowrap; transform:translate(-50%,-100%); box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .plot { position:relative; }
+
+  .rank { display:grid; grid-template-columns:26px 1fr auto; gap:3px 8px; align-items:center; margin:7px 0; }
+  .rank .ico { font-size:18px; text-align:center; }
+  .rank .nm { font-size:12px; }
+  .rank .nm small { color:var(--mut); }
+  .rank .n { font-size:11px; color:var(--mut); }
+  .rank .bar { grid-column:2 / 4; height:6px; border-radius:4px; background:#1d4466; overflow:hidden; }
+  .rank .bar div { height:100%; background:linear-gradient(90deg,#1572c9,#5cc3ff); }
+  .rank.alc .bar div { background:linear-gradient(90deg,#b25fc7,var(--alc)); }
+
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#0f3252; border-radius:22px 22px 0 0; padding:14px 18px 18px; border-top:1px solid var(--line); }
+  .sheet h3 { margin:0 0 10px; font-size:16px; }
+  .field { border:1px solid var(--line); border-radius:12px; padding:7px 10px; font-size:12px; margin-top:8px; display:flex; justify-content:space-between; }
+  .btn { margin-top:12px; background:var(--acc); color:var(--accd); font-weight:700; text-align:center; border-radius:20px; padding:9px 0; font-size:13px; }
+  .pv { margin-top:8px; font-size:11px; color:#cfe4f7; background:rgba(255,255,255,.05); border-radius:12px; padding:8px 10px; line-height:1.5; }
+  .pv b { color:#fff; }
+  .chips { display:flex; gap:6px; margin-top:8px; }
+  .chip { border:1px solid var(--line); border-radius:14px; padding:4px 10px; font-size:11px; color:#cfe4f7; }
+  .chip.on { background:#1d4f7c; color:#fff; border-color:var(--acc); }
+  .note { margin:0 40px; max-width:980px; color:#5d6670; line-height:1.45; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hydr8M8 · Mockups v4</h1>
+  <p class="lead">Zeitraum-Eintrag (#2) und Statistik (#3 + #4). Die Diagramme sind antippbar (oder mit der Maus ziehen): Es erscheint der Wert an der Stelle. Alle Daten sind Beispieldaten.</p>
+</header>
+
+<h2>1 · Statistik: Diagramm „wann wie viel“ (#3)</h2>
+<p class="lead">Ein Flächendiagramm wie in deiner Vorlage, ohne Unterscheidung der Getränke. Drei Möglichkeiten, was auf der Zeitachse steht. Der Zeitraum (Woche / Monat / Jahr) bleibt der bestehende Schalter der Statistik.</p>
+<div class="row">
+
+  <div class="variant">
+    <div class="tag">A · Tageszeit (Ø Tag)<small>X = 0–24 Uhr, Y = durchschnittliche Menge pro Stunde im gewählten Zeitraum. Zeigt dein Trinkmuster: „morgens und abends viel, nachmittags wenig“.</small></div>
+    <div class="phone"><i class="punch"></i>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="screen">
+        <div class="t">Statistik</div>
+        <div class="tiles"><div class="tile">Gesamt<b>48,2 L</b></div><div class="tile">Ø pro Tag<b>1,9 L</b></div></div>
+        <div class="card">
+          <div class="seg"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+          <h4 style="margin-top:10px">Tageszeit</h4>
+          <div class="plot" id="plotA"><svg class="chart" id="chartA" viewBox="0 0 246 140"></svg></div>
+          <div class="muted" style="margin-top:4px">Ø Menge pro Stunde · Tippen für den Wert</div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div class="on"><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag">B · Verlauf über die Zeit<small>X = die letzten 7 Tage, stündlich (wie dein Beispiel). Y = Menge pro Stunde. Bei Monat/Jahr werden es Tageswerte. Zeigt auch Trends und einzelne Ausreißer.</small></div>
+    <div class="phone"><i class="punch"></i>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="screen">
+        <div class="t">Statistik</div>
+        <div class="tiles"><div class="tile">Gesamt<b>13,4 L</b></div><div class="tile">Ø pro Tag<b>1,9 L</b></div></div>
+        <div class="card">
+          <div class="seg"><span class="on">Woche</span><span>Monat</span><span>Jahr</span></div>
+          <h4 style="margin-top:10px">Verlauf</h4>
+          <div class="plot" id="plotB"><svg class="chart" id="chartB" viewBox="0 0 246 140"></svg></div>
+          <div class="muted" style="margin-top:4px">Menge pro Stunde · Tippen für den Wert</div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div class="on"><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="tag rec">C · Beides in einer Karte (Empfehlung)<small>Kleiner Umschalter „Tageszeit | Verlauf“ in der Karte. So bleibt die Seite aufgeräumt, und beide Ansichten sind da. Hier ist „Verlauf“ mit Monat gezeigt.</small></div>
+    <div class="phone"><i class="punch"></i>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="screen">
+        <div class="t">Statistik</div>
+        <div class="card" style="margin-top:0">
+          <div class="seg"><span>Woche</span><span class="on">Monat</span><span>Jahr</span></div>
+          <div class="seg small"><span>Tageszeit</span><span class="on">Verlauf</span></div>
+          <div class="plot" id="plotC" style="margin-top:8px"><svg class="chart" id="chartC" viewBox="0 0 246 140"></svg></div>
+          <div class="muted" style="margin-top:4px">Menge pro Tag · Tippen für den Wert</div>
+        </div>
+        <div class="card"><h4>Alkohol pro Woche</h4><div class="muted">bestehende Karte darunter, unverändert</div></div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div class="on"><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>2 · Statistik: Häufig genutzte Getränke (#4)</h2>
+<p class="lead">Rangliste nach Anzahl der Einträge im gewählten Zeitraum, mit Icon und Name (oder Menge). Die Gesamtmenge steht direkt dabei. Wasser und Alkohol sind farblich getrennt (blau / lila).</p>
+<div class="row">
+  <div class="variant">
+    <div class="tag">Unter dem Diagramm<small>Zeigt die Top 5. „Alle anzeigen“ klappt die komplette Liste auf. Gilt für das gewählte Profil und den gewählten Zeitraum.</small></div>
+    <div class="phone"><i class="punch"></i>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="screen">
+        <div class="t" style="margin-bottom:0">Statistik</div>
+        <div class="card">
+          <h4>Häufig genutzt <span class="muted">· Monat</span></h4>
+          <div class="rank"><div class="ico">🥛</div><div class="nm">Glas · 250 ml</div><div class="n">42× · 10,5 L</div><div class="bar"><div style="width:100%"></div></div></div>
+          <div class="rank"><div class="ico">💧</div><div class="nm">Büro-Flasche <small>· 750 ml</small></div><div class="n">28× · 21,0 L</div><div class="bar"><div style="width:67%"></div></div></div>
+          <div class="rank"><div class="ico">☕</div><div class="nm">Tasse · 200 ml</div><div class="n">19× · 3,8 L</div><div class="bar"><div style="width:45%"></div></div></div>
+          <div class="rank alc"><div class="ico">🍺</div><div class="nm">Bier · 500 ml</div><div class="n">6× · 3,0 L</div><div class="bar"><div style="width:14%"></div></div></div>
+          <div class="rank alc"><div class="ico">🍷</div><div class="nm">Wein · 150 ml</div><div class="n">4× · 0,6 L</div><div class="bar"><div style="width:10%"></div></div></div>
+          <div class="muted" style="text-align:center;margin-top:8px;color:var(--acc)">Alle anzeigen (9)</div>
+        </div>
+      </div>
+      <div class="navbar"><div><i></i>Heute</div><div><i></i>Kalender</div><div class="on"><i></i>Statistik</div><div><i></i>Einstellungen</div></div>
+    </div>
+  </div>
+</div>
+<p class="note">Reihenfolge der Karten auf der Seite: Kacheln (Gesamt, Ø, Streak) → Diagramm-Karte (C) → Häufig genutzt → Alkohol pro Woche. Einträge mit gleicher Menge und gleichem Icon werden zusammengefasst, auch wenn sie aus verschiedenen Vorlagen stammen.</p>
+
+<h2>3 · Eintragen über einen Zeitraum (#2)</h2>
+<p class="lead">Im Eintragsfenster gibt es oben neu „Zeitpunkt | Zeitraum“. Bei „Zeitraum“ wählt man Start und Ende. Die Menge wird in 30-Minuten-Schritten gleichmäßig verteilt: ein Eintrag je Schritt, jeweils zu Beginn des Schritts. Die Vorschau zeigt, was gespeichert wird. Der Rest durch Runden landet im letzten Eintrag.</p>
+<div class="row">
+  <div class="variant">
+    <div class="tag">Zeitraum-Eintrag<small>Beispiel: 3 L Bier zwischen 14:00 und 17:00 → 6 Einträge zu je 500 ml. Wasser/Alkohol und Vol.-% wie sonst; die Obergrenze gilt für die Gesamtmenge (Wasser 8 L, Alkohol 4 L).</small></div>
+    <div class="phone"><i class="punch"></i>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="screen"><div class="t">Heute</div><div class="muted">(Hintergrund)</div></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <h3>Eigene Menge</h3>
+        <div class="seg"><span>Zeitpunkt</span><span class="on">Zeitraum</span></div>
+        <div class="chips"><span class="chip">Wasser</span><span class="chip on">Alkohol</span></div>
+        <div class="field"><span>Menge · Bier 5 %</span><b>3000 ml</b></div>
+        <div class="chips"><span class="chip">📅 Heute</span><span class="chip on">🕘 14:00</span><span class="chip on">→ 17:00</span></div>
+        <div class="pv"><b>6 Einträge</b> alle <u>30</u> Min · je 500 ml<br>14:00 · 14:30 · 15:00 · 15:30 · 16:00 · 16:30</div>
+        <div class="btn">Speichern</div>
+      </div>
+    </div>
+  </div>
+  <div class="variant">
+    <div class="tag">Regeln<small>
+      • Ende muss nach dem Start liegen, bei weniger als 30 Min gibt es einen Eintrag.<br>
+      • Ein Zeitraum in der Zukunft ist nicht möglich: Das Ende wird auf „jetzt“ begrenzt.<br>
+      • „Rückgängig“ macht alle Teil-Einträge zusammen rückgängig.<br>
+      • Die Teil-Einträge sind danach normale Einträge, einzeln änderbar und löschbar.<br>
+      • Gilt auch für Alkohol (Menge und Vol.-% werden gleich verteilt).</small></div>
+  </div>
+</div>
+
+<script>
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+
+function area(svgId, plotId, data, opts) {
+  const svg = document.getElementById(svgId), plot = document.getElementById(plotId);
+  const W = 246, H = 140, L = 30, R = 6, T = 8, B = 20;
+  const max = opts.max;
+  const x = i => L + (W - L - R) * i / (data.length - 1);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const defs = el('defs', {}, svg), g = el('linearGradient', { id: svgId + 'g', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: '0%', 'stop-color': '#3fa7ff', 'stop-opacity': 0.55 }, g);
+  el('stop', { offset: '100%', 'stop-color': '#3fa7ff', 'stop-opacity': 0.03 }, g);
+  for (let k = 0; k <= 3; k++) {
+    const v = max * k / 3, yy = y(v);
+    el('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: '#2f5b82', 'stroke-width': 0.6, 'stroke-dasharray': k ? '2 3' : '' }, svg);
+    const t = el('text', { x: L - 4, y: yy + 3, 'text-anchor': 'end', 'font-size': 8, fill: '#8fb5d6' }, svg); t.textContent = opts.yfmt(v);
+  }
+  opts.ticks.forEach(([i, label]) => {
+    const t = el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', 'font-size': 8, fill: '#8fb5d6' }, svg); t.textContent = label;
+  });
+  const pts = data.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1));
+  el('path', { d: 'M' + x(0) + ',' + y(0) + ' L' + pts.join(' L') + ' L' + x(data.length - 1) + ',' + y(0) + ' Z', fill: 'url(#' + svgId + 'g)' }, svg);
+  el('polyline', { points: pts.join(' '), fill: 'none', stroke: '#5cc3ff', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, svg);
+  const vl = el('line', { y1: T, y2: H - B, stroke: '#e6f3ff', 'stroke-width': 0.8, 'stroke-dasharray': '2 2' }, svg);
+  const dot = el('circle', { r: 3.4, fill: '#e6f3ff', stroke: '#3fa7ff', 'stroke-width': 1.5 }, svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; plot.appendChild(tip);
+  function show(i) {
+    i = Math.max(0, Math.min(data.length - 1, i));
+    vl.setAttribute('x1', x(i)); vl.setAttribute('x2', x(i));
+    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(data[i]));
+    const r = svg.getBoundingClientRect(), s = r.width / W;
+    tip.style.left = Math.max(50, Math.min(r.width - 50, x(i) * s)) + 'px';
+    tip.style.top = (y(data[i]) * s - 8) + 'px';
+    tip.textContent = opts.tip(i, data[i]);
+  }
+  const at = e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (data.length - 1))); };
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); at(e); });
+  svg.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') at(e); });
+  window.addEventListener('load', () => show(opts.start));
+  show(opts.start);
+}
+
+const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const g = (h, m, w) => Math.exp(-((h - m) ** 2) / w);
+const shape = h => (h < 6 || h > 23) ? 8 : 25 + 260 * g(h, 8, 5) + 210 * g(h, 12.5, 4) + 160 * g(h, 15.5, 5) + 240 * g(h, 19.5, 5);
+
+const A = Array.from({ length: 25 }, (_, h) => Math.round(shape(h % 24) * (0.9 + rnd() * 0.2)));
+area('chartA', 'plotA', A, {
+  max: 400, start: 8, yfmt: v => Math.round(v) + '', ticks: [[0, '0'], [6, '6'], [12, '12'], [18, '18'], [24, '24']],
+  tip: (i, v) => String(i).padStart(2, '0') + '–' + String((i + 1) % 24).padStart(2, '0') + ' Uhr · Ø ' + v + ' ml'
+});
+
+const B = []; for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) B.push(Math.round(shape(h) * (0.45 + rnd() * 0.9) * (d >= 5 ? 0.8 : 1)));
+const bt = []; for (let d = 0; d < 7; d++) bt.push([d * 24, days[(d + 4) % 7]]);
+area('chartB', 'plotB', B, {
+  max: 600, start: 3 * 24 + 8, yfmt: v => Math.round(v) + '', ticks: bt,
+  tip: (i, v) => days[(Math.floor(i / 24) + 4) % 7] + ' ' + String(i % 24).padStart(2, '0') + ':00 · ' + v + ' ml'
+});
+
+const C = Array.from({ length: 30 }, (_, d) => Math.round(1700 + 500 * Math.sin(d / 4.5) + (rnd() - 0.5) * 700 + d * 9));
+const dateOf = i => (i + 4) > 30 ? (i + 4 - 30) + '.12.' : (i + 4) + '.11.';
+area('chartC', 'plotC', C, {
+  max: 3000, start: 22, yfmt: v => (v / 1000).toFixed(1).replace('.', ',') + ' L', ticks: [[0, '4.11.'], [10, '14.11.'], [20, '24.11.'], [29, '3.12.']],
+  tip: (i, v) => dateOf(i) + ' · ' + (v / 1000).toFixed(2).replace('.', ',') + ' L'
+});
+</script>
+</body>
+</html>

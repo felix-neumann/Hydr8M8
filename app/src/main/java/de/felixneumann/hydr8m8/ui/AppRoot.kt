@@ -142,16 +142,21 @@ private fun MainScaffold(
             scope.launch {
                 when (event) {
                     is UiEvent.Logged -> {
-                        val volume = Format.volume(event.entry.volumeMl)
+                        val volume = Format.volume(event.totalMl)
                         val message =
-                            event.profile?.let {
+                            if (event.count > 1) {
                                 resources.getString(
-                                    R.string.logged_snackbar_profile,
+                                    if (event.profile != null) R.string.logged_many_profile else R.string.logged_many,
                                     volume,
-                                    it.name ?: "",
+                                    event.count,
+                                    event.profile?.name ?: "",
                                 )
+                            } else {
+                                event.profile?.let {
+                                    resources.getString(R.string.logged_snackbar_profile, volume, it.name ?: "")
+                                }
+                                    ?: resources.getString(R.string.logged_snackbar, volume)
                             }
-                                ?: resources.getString(R.string.logged_snackbar, volume)
                         val result =
                             snackbar.showSnackbar(
                                 message = message,
@@ -163,9 +168,7 @@ private fun MainScaffold(
 
                     is UiEvent.Undone -> {
                         snackbar.showSnackbar(
-                            event.entry?.let {
-                                resources.getString(R.string.undo_done, Format.volume(it.volumeMl), Format.time(it.at))
-                            }
+                            event.undone?.let(resources::undoMessage)
                                 ?: resources.getString(R.string.undo_nothing),
                         )
                     }
@@ -224,7 +227,7 @@ private fun MainScaffold(
                     onAddForDay = { sheet = SheetRequest(it) },
                 )
             }
-            composable(Routes.STATS) { StatsScreen(history) }
+            composable(Routes.STATS) { StatsScreen(history, presets = presets) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     settings = settings,
@@ -305,7 +308,19 @@ private fun MainScaffold(
             onSave = { draft ->
                 val editing = request.entry
                 if (editing == null) {
-                    vm.log(draft.kind, draft.volumeMl, draft.abvPercent, draft.icon, draft.at)
+                    if (draft.endAt != null) {
+                        vm.logSpread(
+                            draft.kind,
+                            draft.volumeMl,
+                            draft.abvPercent,
+                            draft.icon,
+                            draft.at,
+                            draft.endAt,
+                            draft.stepMinutes,
+                        )
+                    } else {
+                        vm.log(draft.kind, draft.volumeMl, draft.abvPercent, draft.icon, draft.at)
+                    }
                     if (draft.saveAsFavorite) {
                         vm.savePreset(
                             Preset(

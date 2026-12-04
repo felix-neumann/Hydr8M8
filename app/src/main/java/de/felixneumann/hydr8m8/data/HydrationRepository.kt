@@ -24,7 +24,9 @@ import de.felixneumann.hydr8m8.domain.ProfileSettings
 import de.felixneumann.hydr8m8.domain.Profiles
 import de.felixneumann.hydr8m8.domain.ReminderSettings
 import de.felixneumann.hydr8m8.domain.Sex
+import de.felixneumann.hydr8m8.domain.SpreadPortion
 import de.felixneumann.hydr8m8.domain.Surfaces
+import de.felixneumann.hydr8m8.domain.UndoResult
 import de.felixneumann.hydr8m8.domain.WakeSchedule
 import de.felixneumann.hydr8m8.domain.WakeWindow
 import kotlinx.coroutines.delay
@@ -281,6 +283,30 @@ class HydrationRepository(
         return entity.copy(id = id).toDomain()
     }
 
+    /** Logs one amount that was spread over a period. All portions share one creation time, so undo removes them together. */
+    suspend fun logSpread(
+        profileId: Long,
+        kind: DrinkKind,
+        abvPercent: Double?,
+        icon: DrinkIcon,
+        portions: List<SpreadPortion>,
+    ): List<Entry> {
+        val createdAt = now().toEpochMilli()
+        return portions.map { portion ->
+            val entity =
+                EntryEntity(
+                    atMillis = portion.at.toEpochMilli(),
+                    kind = kind.name,
+                    volumeMl = portion.volumeMl,
+                    abvPercent = if (kind == DrinkKind.ALCOHOL) abvPercent else null,
+                    icon = icon.name,
+                    createdAtMillis = createdAt,
+                    profileId = profileId,
+                )
+            entity.copy(id = db.entries().insert(entity)).toDomain()
+        }
+    }
+
     suspend fun updateEntry(entry: Entry) {
         db.entries().update(entry.toEntity())
     }
@@ -293,7 +319,7 @@ class HydrationRepository(
      * Removes the most recently created entry if it is at most 24 h old – of [profileId], or of any
      * profile when null (launcher shortcut).
      */
-    suspend fun undoLast(profileId: Long? = null): Entry? {
+    suspend fun undoLast(profileId: Long? = null): UndoResult? {
         val since = now().minus(UNDO_WINDOW).toEpochMilli()
         val last =
             (
@@ -306,8 +332,9 @@ class HydrationRepository(
                 }
             )
                 ?: return null
-        db.entries().delete(last.id)
-        return last.toDomain()
+        val group = db.entries().createdTogether(last.profileId, last.createdAtMillis)
+        db.entries().deleteCreatedTogether(last.profileId, last.createdAtMillis)
+        return UndoResult(last.toDomain(), group.size, group.sumOf { it.volumeMl })
     }
 
     suspend fun lastEntryAt(profileId: Long): Instant? =

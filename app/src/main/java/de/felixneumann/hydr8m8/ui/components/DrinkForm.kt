@@ -72,6 +72,10 @@ class DrinkDraftState(
     var abvPercent by mutableDoubleStateOf(abvPercent ?: DEFAULT_ABV)
         private set
 
+    /** True while the amount is spread over a period: the total may then exceed a single entry's limit. */
+    var spread by mutableStateOf(false)
+        private set
+
     val isAlcohol: Boolean get() = kind == DrinkKind.ALCOHOL
 
     /** ABV to store: only alcohol carries one. */
@@ -92,7 +96,12 @@ class DrinkDraftState(
     }
 
     fun setVolume(ml: Float) {
-        volumeMl = DrinkLimits.snapVolume(ml, kind)
+        volumeMl = DrinkLimits.snapVolume(ml, kind, spread)
+    }
+
+    fun changeSpread(enabled: Boolean) {
+        spread = enabled
+        setVolume(volumeMl.toFloat())
     }
 
     fun addVolume(deltaMl: Int) = setVolume((volumeMl + deltaMl).toFloat())
@@ -178,9 +187,9 @@ fun DrinkForm(
         Slider(
             value = state.volumeMl.toFloat(),
             onValueChange = state::setVolume,
-            valueRange = DrinkLimits.MIN_ML.toFloat()..DrinkLimits.maxMl(state.kind).toFloat(),
+            valueRange = DrinkLimits.MIN_ML.toFloat()..DrinkLimits.maxMl(state.kind, state.spread).toFloat(),
         )
-        if (showStepButtons) VolumeStepButtons(state::addVolume)
+        if (showStepButtons) VolumeStepButtons(state::addVolume, state.spread)
         if (state.isAlcohol) {
             Spacer(Modifier.height(12.dp))
             Text(
@@ -201,8 +210,11 @@ fun DrinkForm(
 }
 
 @Composable
-private fun VolumeStepButtons(onAdd: (Int) -> Unit) {
-    val step = DrinkLimits.STEP_ML
+private fun VolumeStepButtons(
+    onAdd: (Int) -> Unit,
+    large: Boolean,
+) {
+    val step = if (large) DrinkLimits.STEP_ML * 10 else DrinkLimits.STEP_ML
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         listOf(-step * 5, -step, step, step * 5).forEach { delta ->
             OutlinedButton(onClick = { onAdd(delta) }, modifier = Modifier.weight(1f)) {

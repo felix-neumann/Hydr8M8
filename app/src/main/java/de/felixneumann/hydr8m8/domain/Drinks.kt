@@ -68,6 +68,13 @@ data class Entry(
         get() = if (kind == DrinkKind.ALCOHOL) AlcoholMath.goalBonusMl(volumeMl, abvPercent ?: 0.0) else 0
 }
 
+/** What an undo removed: usually one entry, several when they were logged together over a period. */
+data class UndoResult(
+    val last: Entry,
+    val count: Int,
+    val totalMl: Int,
+)
+
 /** Template used to seed the preset library. */
 data class PresetTemplate(
     val key: String,
@@ -118,12 +125,19 @@ object DrinkLimits {
     const val MIN_ABV = 0.5
     const val MAX_ABV = 70.0
 
-    fun maxMl(kind: DrinkKind): Int = if (kind == DrinkKind.ALCOHOL) MAX_ALCOHOL_ML else MAX_WATER_ML
+    /** An amount spread over a period may be several times a single entry's limit (3 l of beer in an evening). */
+    private const val RANGE_FACTOR = 4
+
+    fun maxMl(
+        kind: DrinkKind,
+        spread: Boolean = false,
+    ): Int = (if (kind == DrinkKind.ALCOHOL) MAX_ALCOHOL_ML else MAX_WATER_ML) * (if (spread) RANGE_FACTOR else 1)
 
     fun snapVolume(
         ml: Float,
         kind: DrinkKind,
-    ): Int = ((ml / STEP_ML).roundToInt() * STEP_ML).coerceIn(MIN_ML, maxMl(kind))
+        spread: Boolean = false,
+    ): Int = ((ml / STEP_ML).roundToInt() * STEP_ML).coerceIn(MIN_ML, maxMl(kind, spread))
 
     fun snapAbv(percent: Double): Double = ((percent / ABV_STEP).roundToInt() * ABV_STEP).coerceIn(MIN_ABV, MAX_ABV)
 }

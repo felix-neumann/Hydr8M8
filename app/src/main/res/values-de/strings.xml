@@ -333,4 +333,28 @@
     <string name="channel_reminders_profile">Trink-Erinnerungen – %1$s</string>
     <string name="channel_reminders_profile_desc">Erinnert dich daran, dass %1$s trinken sollte.</string>
     <string name="channel_milestones_profile">Meilensteine – %1$s</string>
+    <string name="entry_mode_point">Zeitpunkt</string>
+    <string name="entry_mode_period">Zeitraum</string>
+    <string name="spread_every">Aufteilen auf Zeit, alle</string>
+    <string name="spread_invalid">Das Ende muss nach dem Start liegen.</string>
+    <plurals name="spread_preview">
+        <item quantity="one">%1$d Eintrag zu %3$s</item>
+        <item quantity="other">%1$d Einträge, alle %2$d Min., je %3$s</item>
+    </plurals>
+    <string name="logged_many">%1$s in %2$d Einträgen eingetragen</string>
+    <string name="logged_many_profile">%1$s für %3$s in %2$d Einträgen eingetragen</string>
+    <string name="undo_done_many">%1$s in %2$d Einträgen entfernt</string>
+    <string name="view_days">Tage</string>
+    <string name="view_time_of_day">Tageszeit</string>
+    <string name="view_course">Verlauf</string>
+    <string name="chart_caption_hour">Ø Menge pro Stunde</string>
+    <string name="chart_caption_hourly">Menge pro Stunde</string>
+    <string name="chart_caption_daily">Menge pro Tag</string>
+    <string name="chart_tap_hint">Tippen für den Wert</string>
+    <string name="chart_tip_hour">%1$s–%2$s · Ø %3$s</string>
+    <string name="most_used">Häufig genutzt</string>
+    <string name="most_used_empty">In diesem Zeitraum noch nichts eingetragen.</string>
+    <string name="usage_count">%1$d× · %2$s</string>
+    <string name="show_all">Alle anzeigen (%1$d)</string>
+    <string name="show_less">Weniger anzeigen</string>
 </resources>

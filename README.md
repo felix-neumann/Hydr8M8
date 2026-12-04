@@ -5,6 +5,8 @@
 ## Features
 
 - **One-tap logging** of preset amounts (European glass/bottle sizes, each with its own icon) or a custom amount in 10 ml steps
+- **Log over a period** ("2 l between 14:00 and 17:00"): the amount is spread over the time, one entry every x minutes (default 30); water or alcohol; undo removes it together
+- **Statistics** with daily bars, drinking by time of day (average day) and over time (tap the chart for the value), plus the drinks and amounts you use most
 - **Daily goal**, set manually or calculated from sex, age, height, weight and build (DGE/EFSA reference values, children from age 1); changing it never rewrites past days
 - **Profiles** for others you care for, e.g. a child or grandparents: own goal, wake times and reminders, switch with the chip bar or by swiping the glass; notifications are opt-in per profile, labelled with the name and only come while you are awake, too
 - **Alcohol** raises the day's goal (10 ml per gram of alcohol) instead of counting as water
