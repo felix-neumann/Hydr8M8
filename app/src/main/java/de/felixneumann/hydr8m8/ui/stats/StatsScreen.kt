@@ -62,6 +62,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
@@ -219,13 +220,21 @@ private class TimeChartData(
     val tooltip: (Int) -> String,
 )
 
-/** First and last day of the period shown for [range]. */
+/** "Fr., 03." – short weekday and day of month in the user's language. */
+private fun weekdayAndDay(
+    date: LocalDate,
+    locale: Locale,
+): String = DateTimeFormatter.ofPattern("EEE, dd.", locale).format(date)
+
+private fun mondayOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+/** First and last day of the period shown for [range]; the week always runs Monday to Sunday. */
 private fun rangeDates(
     history: History,
     range: Int,
 ): Pair<LocalDate, LocalDate> =
     when (range) {
-        0 -> history.today.minusDays(WEEK_DAYS - 1) to history.today
+        0 -> mondayOf(history.today).let { it to it.plusDays(WEEK_DAYS - 1) }
         1 -> history.today.withDayOfMonth(1) to history.today
         else -> YearMonth.from(history.today).minusMonths(MONTHS_PER_YEAR - 1).atDay(1) to history.today
     }
@@ -264,8 +273,7 @@ private fun timeChart(
             resources.getString(R.string.chart_caption_hourly),
         ) { i ->
             val at = history.slotStart(from, i).atZone(ZoneId.systemDefault())
-            "${at.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)} ${Format.time(at.toLocalTime())} · " +
-                Format.volume(values[i])
+            "${weekdayAndDay(at.toLocalDate(), locale)} ${Format.time(at.toLocalTime())} · " + Format.volume(values[i])
         }
     }
     val days = history.days(from, to)
@@ -452,8 +460,11 @@ private fun bars(
 ): List<Bar> =
     when (range) {
         0 -> {
-            history.days(history.today.minusDays(WEEK_DAYS - 1), history.today).map {
-                Bar(it.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), it.waterMl, it.goalMl)
+            // Calendar week, Monday to Sunday; days that have not happened yet stay empty.
+            val monday = mondayOf(history.today)
+            history.days(monday, monday.plusDays(WEEK_DAYS - 1)).map {
+                val label = weekdayAndDay(it.date, locale)
+                if (it.date.isAfter(history.today)) Bar(label, 0, 0) else Bar(label, it.waterMl, it.goalMl)
             }
         }
 
