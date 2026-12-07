@@ -9,10 +9,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -39,12 +44,14 @@ import de.felixneumann.hydr8m8.domain.BuiltInPresets
 import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
 import de.felixneumann.hydr8m8.domain.Entry
+import de.felixneumann.hydr8m8.domain.Preset
 import de.felixneumann.hydr8m8.domain.Profile
 import de.felixneumann.hydr8m8.domain.TimeSpread
 import de.felixneumann.hydr8m8.ui.ColorDot
 import de.felixneumann.hydr8m8.ui.Format
 import de.felixneumann.hydr8m8.ui.components.DatePickerDialogFor
 import de.felixneumann.hydr8m8.ui.components.DrinkForm
+import de.felixneumann.hydr8m8.ui.components.DrinkIconView
 import de.felixneumann.hydr8m8.ui.components.PresetNameField
 import de.felixneumann.hydr8m8.ui.components.TimePickerDialog
 import de.felixneumann.hydr8m8.ui.components.rememberDrinkDraft
@@ -88,6 +95,7 @@ fun EntrySheet(
     editing: Entry? = null,
     onDelete: (() -> Unit)? = null,
     forProfile: Profile? = null,
+    presets: List<Preset> = emptyList(),
 ) {
     val zone = ZoneId.systemDefault()
     val defaultIcon = BuiltInPresets.defaultIcon(DrinkKind.WATER)
@@ -131,6 +139,7 @@ fun EntrySheet(
     ) {
         Column(
             Modifier
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding(),
         ) {
@@ -171,6 +180,28 @@ fun EntrySheet(
                                 stringResource(if (isSpread) R.string.entry_mode_period else R.string.entry_mode_point),
                             )
                         }
+                    }
+                }
+            }
+            if (editing == null && presets.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.saved_amounts),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+                ) {
+                    items(presets, key = { it.id }) { preset ->
+                        FilterChip(
+                            selected =
+                                drink.kind == preset.kind && drink.icon == preset.icon &&
+                                    drink.volumeMl == preset.volumeMl,
+                            onClick = { drink.load(preset) },
+                            label = { Text(Format.presetDisplay(preset)) },
+                            leadingIcon = { DrinkIconView(preset.icon, size = 20.dp) },
+                        )
                     }
                 }
             }

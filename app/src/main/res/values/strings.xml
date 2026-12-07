@@ -360,4 +360,5 @@
     <string name="show_all">Show all (%1$d)</string>
     <string name="show_less">Show less</string>
     <string name="update_folder_failed">Could not open the folder. Open your files app and look for Hydr8M8-….apk in the Download folder.</string>
+    <string name="saved_amounts">Saved amounts</string>
 </resources>

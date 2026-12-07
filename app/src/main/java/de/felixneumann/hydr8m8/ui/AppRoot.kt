@@ -304,6 +304,7 @@ private fun MainScaffold(
             today = history.today,
             editing = request.entry,
             forProfile = switcher.foreign,
+            presets = presets.filter { !it.hidden },
             onDismiss = { sheet = null },
             onSave = { draft ->
                 val editing = request.entry

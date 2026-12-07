@@ -99,6 +99,14 @@ class DrinkDraftState(
         volumeMl = DrinkLimits.snapVolume(ml, kind, spread)
     }
 
+    /** Takes over a saved amount (kind, icon, volume and ABV). */
+    fun load(preset: Preset) {
+        kind = preset.kind
+        icon = preset.icon
+        preset.abvPercent?.let { abvPercent = it }
+        setVolume(preset.volumeMl.toFloat())
+    }
+
     fun changeSpread(enabled: Boolean) {
         spread = enabled
         setVolume(volumeMl.toFloat())

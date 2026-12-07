@@ -358,4 +358,5 @@
     <string name="show_all">Alle anzeigen (%1$d)</string>
     <string name="show_less">Weniger anzeigen</string>
     <string name="update_folder_failed">Der Ordner ließ sich nicht öffnen. Öffne die Dateien-App und suche im Ordner Download nach Hydr8M8-….apk.</string>
+    <string name="saved_amounts">Gespeicherte Mengen</string>
 </resources>
