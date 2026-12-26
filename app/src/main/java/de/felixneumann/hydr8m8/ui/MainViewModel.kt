@@ -137,6 +137,9 @@ class MainViewModel(
             if (requestedProfile.value == null) {
                 requestedProfile.value = if (s.rememberSelectedProfile) s.lastSelectedProfileId else Profiles.MAIN_ID
             }
+            if (!s.onboardingDone) {
+                c.cloudBackup.readOffer()?.let { _cloudOffer.value = PendingBackup(it, BackupCodec.preview(it)) }
+            }
             c.weather.captureLocation()
             c.actions.refreshAll()
             if (s.autoUpdateCheck) c.updates.checkOnStart()
@@ -149,6 +152,28 @@ class MainViewModel(
     }
 
     fun checkForUpdates() = c.updates.check(manual = true)
+
+    private val _cloudOffer = MutableStateFlow<PendingBackup?>(null)
+
+    /** After a reinstall: the backup that Google restored, waiting for the user's decision. */
+    val cloudOffer: StateFlow<PendingBackup?> = _cloudOffer
+
+    fun restoreCloudOffer() {
+        val offer = _cloudOffer.value ?: return
+        _cloudOffer.value = null
+        viewModelScope.launch {
+            runCatching { c.actions.restoreBackup(offer.file) }
+                .onSuccess {
+                    selectProfile(Profiles.MAIN_ID)
+                    _events.tryEmit(UiEvent.Notice(R.string.backup_imported))
+                }.onFailure { _events.tryEmit(UiEvent.Notice(R.string.backup_import_failed)) }
+        }
+    }
+
+    fun declineCloudOffer() {
+        _cloudOffer.value = null
+        viewModelScope.launch { c.cloudBackup.discard() }
+    }
 
     private val _pendingBackup = MutableStateFlow<PendingBackup?>(null)
 

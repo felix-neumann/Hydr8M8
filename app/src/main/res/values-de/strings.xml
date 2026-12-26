@@ -373,4 +373,9 @@
     <string name="backup_import_confirm">Ersetzen</string>
     <string name="backup_imported">Sicherung wiederhergestellt</string>
     <string name="backup_import_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
+    <string name="backup_cloud_hint">Android (Google) legt außerdem eine Kopie dieser Sicherung in deinem Google-Konto ab, wenn die Google-Sicherung aktiv ist. Nach einer Neuinstallation wirst du gefragt, ob sie wiederhergestellt werden soll.</string>
+    <string name="cloud_offer_title">Sicherung gefunden</string>
+    <string name="cloud_offer_text">In deinem Google-Konto liegt eine Sicherung: %1$s (Version %2$s) mit %3$d Profil(en) und %4$d Einträgen.\n\nDieses Gerät: neu, noch keine Daten.\n\nWelche Daten möchtest du verwenden?</string>
+    <string name="cloud_offer_restore">Sicherung wiederherstellen</string>
+    <string name="cloud_offer_fresh">Neu anfangen</string>
 </resources>

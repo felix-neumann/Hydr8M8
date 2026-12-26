@@ -23,8 +23,8 @@ android {
         applicationId = "de.felixneumann.hydr8m8"
         minSdk = 34
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.15.0"
+        versionCode = 13
+        versionName = "0.16.0"
         buildConfigField("String", "GITHUB_REPO", "\"felix-neumann/Hydr8M8\"")
     }
 

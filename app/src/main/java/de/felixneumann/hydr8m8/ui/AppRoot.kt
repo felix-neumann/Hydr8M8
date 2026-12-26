@@ -83,6 +83,35 @@ fun AppRoot(vm: MainViewModel) {
     val s = settings ?: return
     val v = view ?: return
 
+    val cloudOffer by vm.cloudOffer.collectAsStateWithLifecycle()
+    cloudOffer?.let { offer ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.cloud_offer_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.cloud_offer_text,
+                        Format.date(
+                            Instant.ofEpochMilli(
+                                offer.preview.exportedAtMillis,
+                            ).atZone(ZoneId.systemDefault()).toLocalDate(),
+                        ),
+                        offer.preview.appVersion,
+                        offer.preview.profileCount,
+                        offer.preview.entryCount,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = vm::restoreCloudOffer) { Text(stringResource(R.string.cloud_offer_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = vm::declineCloudOffer) { Text(stringResource(R.string.cloud_offer_fresh)) }
+            },
+        )
+    }
+
     if (!s.onboardingDone) {
         OnboardingScreen(
             initialHomePresets = homePresets,

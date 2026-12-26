@@ -86,6 +86,12 @@ import java.time.ZoneId
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
+    override fun onStop() {
+        super.onStop()
+        // Leaving the app is the best moment to refresh the file that Google's backup uploads.
+        container.cloudBackup.requestWrite(force = true)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

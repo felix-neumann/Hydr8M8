@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import de.felixneumann.hydr8m8.data.HydrationRepository
 import de.felixneumann.hydr8m8.data.SettingsRepository
+import de.felixneumann.hydr8m8.data.backup.CloudBackup
 import de.felixneumann.hydr8m8.data.db.AppDatabase
 import de.felixneumann.hydr8m8.notifications.Notifications
 import de.felixneumann.hydr8m8.notifications.ProgressNotifier
@@ -32,6 +33,7 @@ class AppContainer(
     val progressNotifier = ProgressNotifier(appContext)
     val shortcuts = ShortcutPublisher(appContext)
     val weather = WeatherService(appContext, repository, settings)
+    val cloudBackup = CloudBackup(appContext, repository, settings, appScope)
     val actions = HydrationActions(this)
     val updates =
         UpdateManager(

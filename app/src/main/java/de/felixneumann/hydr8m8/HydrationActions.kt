@@ -155,6 +155,7 @@ class HydrationActions(
             c.shortcuts.publish(c.repository, profiles)
             WidgetUpdater.updateAll(c.appContext)
             c.weather.fetchIfNeeded(mainHistory.today)
+            c.cloudBackup.requestWrite()
             RefreshResult(histories, milestones)
         }
 

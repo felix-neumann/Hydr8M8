@@ -375,4 +375,9 @@
     <string name="backup_import_confirm">Replace</string>
     <string name="backup_imported">Backup restored</string>
     <string name="backup_import_failed">The backup could not be restored</string>
+    <string name="backup_cloud_hint">Android (Google) also keeps a copy of this backup in your Google account if Google backup is on. After a reinstall you are asked whether to restore it.</string>
+    <string name="cloud_offer_title">Backup found</string>
+    <string name="cloud_offer_text">A backup from your Google account is available: %1$s (version %2$s) with %3$d profile(s) and %4$d entries.\n\nThis device: new, no data yet.\n\nWhich data do you want to use?</string>
+    <string name="cloud_offer_restore">Restore backup</string>
+    <string name="cloud_offer_fresh">Start fresh</string>
 </resources>
