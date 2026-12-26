@@ -1,12 +1,20 @@
 package de.felixneumann.hydr8m8.ui
 
 import android.app.Application
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.felixneumann.hydr8m8.LogResult
+import de.felixneumann.hydr8m8.R
 import de.felixneumann.hydr8m8.container
 import de.felixneumann.hydr8m8.data.AppSettings
 import de.felixneumann.hydr8m8.data.ShortcutSlot
+import de.felixneumann.hydr8m8.data.backup.BackupCodec
+import de.felixneumann.hydr8m8.data.backup.BackupException
+import de.felixneumann.hydr8m8.data.backup.BackupFile
+import de.felixneumann.hydr8m8.data.backup.BackupPreview
+import de.felixneumann.hydr8m8.data.backup.BackupProblem
 import de.felixneumann.hydr8m8.domain.BodyProfile
 import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
@@ -22,6 +30,7 @@ import de.felixneumann.hydr8m8.sound.Sound
 import de.felixneumann.hydr8m8.ui.onboarding.OnboardingResult
 import de.felixneumann.hydr8m8.update.ReleaseInfo
 import de.felixneumann.hydr8m8.update.UpdateState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,6 +45,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 sealed interface UiEvent {
@@ -51,7 +61,20 @@ sealed interface UiEvent {
     data class Undone(
         val undone: UndoResult?,
     ) : UiEvent
+
+    /** A plain message, e.g. the result of a backup. */
+    data class Notice(
+        @StringRes val messageRes: Int,
+    ) : UiEvent
 }
+
+/** A checked backup file and what it contains. */
+data class PendingBackup(
+    val file: BackupFile,
+    val preview: BackupPreview,
+)
+
+private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 
 /** The selected profile together with its history, so both always belong together. */
 data class ProfileView(
@@ -126,6 +149,60 @@ class MainViewModel(
     }
 
     fun checkForUpdates() = c.updates.check(manual = true)
+
+    private val _pendingBackup = MutableStateFlow<PendingBackup?>(null)
+
+    /** A backup file that was read and is waiting for the user to confirm replacing the data. */
+    val pendingBackup: StateFlow<PendingBackup?> = _pendingBackup
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            val saved =
+                runCatching {
+                    val text = BackupCodec.encode(c.actions.exportBackup())
+                    withContext(Dispatchers.IO) {
+                        val out = c.appContext.contentResolver.openOutputStream(uri, "wt") ?: error("no output stream")
+                        out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    }
+                }.isSuccess
+            _events.tryEmit(UiEvent.Notice(if (saved) R.string.backup_exported else R.string.backup_export_failed))
+        }
+    }
+
+    /** Reads and checks a backup file; the data is only replaced after [confirmImport]. */
+    fun readBackup(uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val input = c.appContext.contentResolver.openInputStream(uri) ?: error("no input stream")
+                    val bytes = input.use { it.readNBytes(MAX_BACKUP_BYTES + 1) }
+                    if (bytes.size > MAX_BACKUP_BYTES) throw BackupException(BackupProblem.NOT_A_BACKUP, "too large")
+                    BackupCodec.decode(bytes.toString(Charsets.UTF_8))
+                }
+            }.onSuccess { file ->
+                _pendingBackup.value = PendingBackup(file, BackupCodec.preview(file))
+            }.onFailure { e ->
+                val tooNew = e is BackupException && e.problem == BackupProblem.TOO_NEW
+                _events.tryEmit(UiEvent.Notice(if (tooNew) R.string.backup_too_new else R.string.backup_invalid))
+            }
+        }
+    }
+
+    fun confirmImport() {
+        val pending = _pendingBackup.value ?: return
+        _pendingBackup.value = null
+        viewModelScope.launch {
+            runCatching { c.actions.restoreBackup(pending.file) }
+                .onSuccess {
+                    selectProfile(Profiles.MAIN_ID)
+                    _events.tryEmit(UiEvent.Notice(R.string.backup_imported))
+                }.onFailure { _events.tryEmit(UiEvent.Notice(R.string.backup_import_failed)) }
+        }
+    }
+
+    fun cancelImport() {
+        _pendingBackup.value = null
+    }
 
     fun downloadUpdate(release: ReleaseInfo) = c.updates.download(release)
 

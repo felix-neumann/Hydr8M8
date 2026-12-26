@@ -148,7 +148,10 @@ object Surfaces {
     const val SHORTCUTS = "shortcuts"
     const val NOTIFICATION = "notification"
 
-    fun widget(appWidgetId: Int): String = "widget:$appWidgetId"
+    /** Surfaces of widget instances start with this; they are tied to the device and not backed up. */
+    const val WIDGET_PREFIX = "widget:"
+
+    fun widget(appWidgetId: Int): String = "$WIDGET_PREFIX$appWidgetId"
 
     const val MAX_HOME = 8
     const val MAX_SHORTCUTS = 3

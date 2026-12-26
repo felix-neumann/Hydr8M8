@@ -359,4 +359,18 @@
     <string name="show_less">Weniger anzeigen</string>
     <string name="update_folder_failed">Der Ordner ließ sich nicht öffnen. Öffne die Dateien-App und suche im Ordner Download nach Hydr8M8-….apk.</string>
     <string name="saved_amounts">Gespeicherte Mengen</string>
+    <string name="section_backup">Datensicherung</string>
+    <string name="backup_export">Daten exportieren</string>
+    <string name="backup_export_hint">Speichert Profile, Einträge, Ziele, Mengen und Einstellungen in einer Datei, die du auswählst. Die Datei ist nicht verschlüsselt und enthält deine Körperdaten – bewahre sie sicher auf.</string>
+    <string name="backup_import">Daten importieren</string>
+    <string name="backup_import_hint">Stellt eine Sicherungsdatei wieder her. Ersetzt alle Daten auf diesem Gerät.</string>
+    <string name="backup_exported">Sicherung gespeichert</string>
+    <string name="backup_export_failed">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_invalid">Das ist keine gültige Hydr8M8-Sicherung</string>
+    <string name="backup_too_new">Diese Sicherung stammt aus einer neueren Hydr8M8-Version. Bitte aktualisiere zuerst die App.</string>
+    <string name="backup_import_title">Alle Daten ersetzen?</string>
+    <string name="backup_import_text">Sicherung vom %1$s (Version %2$s) mit %3$d Profil(en) und %4$d Einträgen. Alle Daten auf diesem Gerät werden ersetzt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="backup_import_confirm">Ersetzen</string>
+    <string name="backup_imported">Sicherung wiederhergestellt</string>
+    <string name="backup_import_failed">Die Sicherung konnte nicht wiederhergestellt werden</string>
 </resources>

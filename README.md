@@ -19,6 +19,7 @@
 - **Custom amounts** with your own name and icon
 - **Drop Mate** mascot whose mood follows your pace; subtle sound effects
 - English and German UI and light/dark theme, each following the system or overridden in the settings
+- **Backup as a file**: export all profiles, entries, goals, amounts and settings to a JSON file and import it again (e.g. on a new phone); no permissions needed, the file is not encrypted
 - **In-app updates**: checks GitHub Releases on start (switchable) or on demand, downloads with a progress bar and installs
 - Android Auto Backup
 

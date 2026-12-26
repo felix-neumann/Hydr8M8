@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -15,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -166,6 +168,10 @@ private fun MainScaffold(
                         if (result == SnackbarResult.ActionPerformed) vm.undo()
                     }
 
+                    is UiEvent.Notice -> {
+                        snackbar.showSnackbar(resources.getString(event.messageRes))
+                    }
+
                     is UiEvent.Undone -> {
                         snackbar.showSnackbar(
                             event.undone?.let(resources::undoMessage)
@@ -245,6 +251,8 @@ private fun MainScaffold(
                     onOpenSurface = { nav.navigate(Routes.surface(it)) },
                     onLocationGrant = vm::onLocationPermissionGranted,
                     onCheckForUpdate = vm::checkForUpdates,
+                    onExportBackup = vm::exportBackup,
+                    onImportBackup = vm::readBackup,
                 )
             }
             composable(Routes.PRESETS) {
@@ -296,6 +304,33 @@ private fun MainScaffold(
                 )
             }
         }
+    }
+
+    val pendingBackup by vm.pendingBackup.collectAsStateWithLifecycle()
+    pendingBackup?.let { pending ->
+        AlertDialog(
+            onDismissRequest = vm::cancelImport,
+            title = { Text(stringResource(R.string.backup_import_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.backup_import_text,
+                        Format.date(
+                            Instant.ofEpochMilli(
+                                pending.preview.exportedAtMillis,
+                            ).atZone(ZoneId.systemDefault()).toLocalDate(),
+                        ),
+                        pending.preview.appVersion,
+                        pending.preview.profileCount,
+                        pending.preview.entryCount,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = vm::confirmImport) { Text(stringResource(R.string.backup_import_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = vm::cancelImport) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     sheet?.let { request ->

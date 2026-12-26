@@ -1,5 +1,9 @@
 package de.felixneumann.hydr8m8.data
 
+import androidx.room.withTransaction
+import de.felixneumann.hydr8m8.data.backup.BackupFile
+import de.felixneumann.hydr8m8.data.backup.BackupRuntime
+import de.felixneumann.hydr8m8.data.backup.BackupSettings
 import de.felixneumann.hydr8m8.data.db.AppDatabase
 import de.felixneumann.hydr8m8.data.db.EntryEntity
 import de.felixneumann.hydr8m8.data.db.GoalChangeEntity
@@ -111,6 +115,65 @@ class HydrationRepository(
             Profile(Profiles.MAIN_ID, name = null, color = ProfileColor.BLUE, settings = legacy.settings).toEntity(),
         )
         db.profileRuntime().upsert(legacy.runtime.toEntity(Profiles.MAIN_ID))
+    }
+
+    // ---------------------------------------------------------------- backup
+
+    /** Everything worth keeping as one file; widget layouts and the language are device specific. */
+    suspend fun exportBackup(appVersion: String): BackupFile {
+        val profiles = db.profiles().all()
+        return BackupFile(
+            appVersion = appVersion,
+            exportedAtMillis = now().toEpochMilli(),
+            settings = BackupSettings.of(settings.current()),
+            profiles = profiles,
+            runtime = db.profileRuntime().all().map { BackupRuntime(it.profileId, it.lastMilestoneKey) },
+            presets = db.presets().all(),
+            surfaces = db.surfaces().all().filterNot { it.surface.startsWith(Surfaces.WIDGET_PREFIX) },
+            goalChanges = profiles.flatMap { db.goals().allFor(it.id) },
+            entries = profiles.flatMap { db.entries().allFor(it.id) },
+            weather = db.weather().all(),
+        )
+    }
+
+    /**
+     * Replaces all data with [file] (already checked by [BackupCodec]) in one transaction. Widgets that
+     * exist on this device are kept; what they point to is dropped if the backup does not have it.
+     */
+    suspend fun restoreBackup(file: BackupFile) {
+        val presetIds = file.presets.map { it.id }.toSet()
+        val profileIds = file.profiles.map { it.id }.toSet()
+        val keptWidgetSlots = db.surfaces().all().filter { it.surface.startsWith(Surfaces.WIDGET_PREFIX) }
+        val milestones = file.runtime.associate { it.profileId to it.lastMilestoneKey }
+        val nowMillis = now().toEpochMilli()
+        db.withTransaction {
+            db.entries().deleteAll()
+            db.surfaces().deleteAll()
+            db.goals().deleteAll()
+            db.weather().deleteAll()
+            db.presets().deleteAll()
+            db.profileRuntime().deleteAll()
+            db.profiles().deleteAll()
+
+            file.profiles.forEach { db.profiles().insert(it) }
+            // Reminders start counting now, so a restore does not fire one immediately.
+            file.profiles.forEach {
+                db.profileRuntime().upsert(ProfileRuntimeEntity(it.id, nowMillis, null, milestones[it.id]))
+            }
+            db.presets().insertAll(file.presets)
+            db.surfaces().insertAll(file.surfaces + keptWidgetSlots.filter { it.presetId in presetIds })
+            file.goalChanges.forEach { db.goals().upsert(it) }
+            db.entries().insertAll(file.entries)
+            file.weather.forEach { db.weather().upsert(it) }
+            db.widgetConfigs().all().filter { it.tapPresetId != null && it.tapPresetId !in presetIds }.forEach {
+                db.widgetConfigs().upsert(it.copy(tapPresetId = null))
+            }
+        }
+        settings.update { current ->
+            file.settings.applyTo(current).let {
+                if (it.lastSelectedProfileId in profileIds) it else it.copy(lastSelectedProfileId = Profiles.MAIN_ID)
+            }
+        }
     }
 
     // ---------------------------------------------------------------- profiles

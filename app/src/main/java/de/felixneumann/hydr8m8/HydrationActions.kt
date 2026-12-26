@@ -1,5 +1,6 @@
 package de.felixneumann.hydr8m8
 
+import de.felixneumann.hydr8m8.data.backup.BackupFile
 import de.felixneumann.hydr8m8.domain.DrinkIcon
 import de.felixneumann.hydr8m8.domain.DrinkKind
 import de.felixneumann.hydr8m8.domain.Entry
@@ -116,6 +117,14 @@ class HydrationActions(
         c.repository.setSnoozedUntil(profileId, c.repository.now().plusSeconds(minutes * SECONDS_PER_MINUTE))
         Notifications.cancelReminder(c.appContext, profileId)
         c.reminderScheduler.reschedule()
+    }
+
+    suspend fun exportBackup(): BackupFile = c.repository.exportBackup(BuildConfig.VERSION_NAME)
+
+    /** Replaces all data with [file] and brings every surface (reminders, widgets, notifications) up to date. */
+    suspend fun restoreBackup(file: BackupFile) {
+        c.repository.restoreBackup(file)
+        refreshAll()
     }
 
     suspend fun deleteProfile(profileId: Long) {

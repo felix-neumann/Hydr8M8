@@ -28,15 +28,17 @@ import androidx.compose.ui.unit.sp
 import de.felixneumann.hydr8m8.ui.theme.HydrTheme
 import kotlin.math.roundToInt
 
-private const val GRID_LINES = 3
-private val NICE_STEPS = listOf(1, 2, 5, 10)
+private const val GRID_LINES = 4
+private const val MIN_MAX = 100
+private val NICE_STEPS = listOf(1, 2, 4, 8)
 
-/** Smallest "round" maximum (1, 2, 5 x 10^n) that is at least [value]. */
+/** Smallest "round" maximum (1, 2, 4, 8 x 10^n) that is at least [value]; divisible into [GRID_LINES] whole parts. */
 internal fun niceMax(value: Int): Int {
-    if (value <= 1) return 1
-    var magnitude = 1
-    while (magnitude * NICE_STEPS.last() < value) magnitude *= NICE_STEPS.last()
-    return NICE_STEPS.map { it * magnitude }.first { it >= value }
+    var magnitude = MIN_MAX
+    while (true) {
+        NICE_STEPS.map { it * magnitude }.firstOrNull { it >= value }?.let { return it }
+        magnitude *= 10
+    }
 }
 
 /**

@@ -19,10 +19,12 @@ import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /** Id of the main profile; the 2→3 migration assigns all existing data to it. */
 const val MAIN_PROFILE_ID = 1L
 
+@Serializable
 @Entity(tableName = "entries", indices = [Index("profileId")])
 data class EntryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -35,6 +37,7 @@ data class EntryEntity(
     @ColumnInfo(defaultValue = "1") val profileId: Long = MAIN_PROFILE_ID,
 )
 
+@Serializable
 @Entity(tableName = "presets")
 data class PresetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -52,6 +55,7 @@ data class PresetEntity(
  * Ordered preset selection for one surface (home, shortcuts, notification, widget:<id>). Only the
  * shortcuts surface uses [profileId]: each launcher shortcut logs for one profile.
  */
+@Serializable
 @Entity(tableName = "surface_slots", primaryKeys = ["surface", "position"])
 data class SurfaceSlotEntity(
     val surface: String,
@@ -60,6 +64,7 @@ data class SurfaceSlotEntity(
     @ColumnInfo(defaultValue = "1") val profileId: Long = MAIN_PROFILE_ID,
 )
 
+@Serializable
 @Entity(tableName = "goal_changes", primaryKeys = ["profileId", "effectiveFromEpochDay"])
 data class GoalChangeEntity(
     val profileId: Long,
@@ -67,6 +72,7 @@ data class GoalChangeEntity(
     val goalMl: Int,
 )
 
+@Serializable
 @Entity(tableName = "weather")
 data class WeatherEntity(
     @PrimaryKey val epochDay: Long,
@@ -87,6 +93,7 @@ data class WidgetConfigEntity(
 )
 
 /** A tracked person with its own goal, wake times, reminder settings and body data. */
+@Serializable
 @Entity(tableName = "profiles")
 data class ProfileEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -155,6 +162,12 @@ interface EntryDao {
     @Query("DELETE FROM entries WHERE profileId = :profileId")
     suspend fun deleteFor(profileId: Long)
 
+    @Query("DELETE FROM entries")
+    suspend fun deleteAll()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entries: List<EntryEntity>)
+
     @Query("SELECT * FROM entries WHERE id = :id")
     suspend fun byId(id: Long): EntryEntity?
 
@@ -188,6 +201,12 @@ interface PresetDao {
     @Query("SELECT COUNT(*) FROM presets")
     suspend fun count(): Int
 
+    @Query("DELETE FROM presets")
+    suspend fun deleteAll()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(presets: List<PresetEntity>)
+
     @Insert
     suspend fun insert(preset: PresetEntity): Long
 
@@ -211,6 +230,9 @@ interface SurfaceDao {
 
     @Query("DELETE FROM surface_slots WHERE surface = :surface")
     suspend fun clear(surface: String)
+
+    @Query("DELETE FROM surface_slots")
+    suspend fun deleteAll()
 
     @Query("DELETE FROM surface_slots WHERE presetId = :presetId")
     suspend fun removePreset(presetId: Long)
@@ -264,6 +286,9 @@ interface GoalDao {
 
     @Query("DELETE FROM goal_changes WHERE profileId = :profileId")
     suspend fun deleteFor(profileId: Long)
+
+    @Query("DELETE FROM goal_changes")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -279,6 +304,9 @@ interface WeatherDao {
 
     @Upsert
     suspend fun upsert(weather: WeatherEntity)
+
+    @Query("DELETE FROM weather")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -294,6 +322,9 @@ interface WidgetConfigDao {
 
     @Query("DELETE FROM widget_configs WHERE appWidgetId = :id")
     suspend fun delete(id: Int)
+
+    @Query("SELECT * FROM widget_configs")
+    suspend fun all(): List<WidgetConfigEntity>
 }
 
 @Dao
@@ -315,6 +346,9 @@ interface ProfileDao {
 
     @Query("DELETE FROM profiles WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM profiles")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -330,6 +364,12 @@ interface ProfileRuntimeDao {
 
     @Query("DELETE FROM profile_runtime WHERE profileId = :profileId")
     suspend fun delete(profileId: Long)
+
+    @Query("SELECT * FROM profile_runtime")
+    suspend fun all(): List<ProfileRuntimeEntity>
+
+    @Query("DELETE FROM profile_runtime")
+    suspend fun deleteAll()
 }
 
 @Database(

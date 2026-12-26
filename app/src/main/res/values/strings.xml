@@ -361,4 +361,18 @@
     <string name="show_less">Show less</string>
     <string name="update_folder_failed">Could not open the folder. Open your files app and look for Hydr8M8-….apk in the Download folder.</string>
     <string name="saved_amounts">Saved amounts</string>
+    <string name="section_backup">Backup</string>
+    <string name="backup_export">Export data</string>
+    <string name="backup_export_hint">Saves profiles, entries, goals, amounts and settings to a file you choose. The file is not encrypted and contains your body data – keep it safe.</string>
+    <string name="backup_import">Import data</string>
+    <string name="backup_import_hint">Restores a backup file. Replaces all data on this device.</string>
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_export_failed">The backup could not be saved</string>
+    <string name="backup_invalid">This is not a valid Hydr8M8 backup</string>
+    <string name="backup_too_new">This backup comes from a newer version of Hydr8M8. Please update the app first.</string>
+    <string name="backup_import_title">Replace all data?</string>
+    <string name="backup_import_text">Backup from %1$s (version %2$s) with %3$d profile(s) and %4$d entries. All data on this device will be replaced. This cannot be undone.</string>
+    <string name="backup_import_confirm">Replace</string>
+    <string name="backup_imported">Backup restored</string>
+    <string name="backup_import_failed">The backup could not be restored</string>
 </resources>

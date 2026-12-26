@@ -1,6 +1,7 @@
 package de.felixneumann.hydr8m8.ui.settings
 
 import android.Manifest
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,6 +87,8 @@ fun SettingsScreen(
     onOpenSurface: (String) -> Unit,
     onLocationGrant: () -> Unit,
     onCheckForUpdate: () -> Unit,
+    onExportBackup: (Uri) -> Unit,
+    onImportBackup: (Uri) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -124,6 +127,7 @@ fun SettingsScreen(
         ExtrasSection(settings, onUpdate)
         AppearanceSection(settings.themeMode) { mode -> onUpdate { it.copy(themeMode = mode) } }
         UpdateSection(settings, updateState, onUpdate, onCheckForUpdate)
+        BackupSection(onExportBackup, onImportBackup)
         SectionCard(title = stringResource(R.string.section_permissions)) { PermissionRows(onLocationGrant) }
         Spacer(Modifier.height(24.dp))
     }
